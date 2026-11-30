@@ -1,5 +1,5 @@
 from django.http import JsonResponse
-from .models import *
+from . models import *
 from django.views.decorators.csrf import csrf_exempt
 import uuid
 from django.db import transaction
@@ -1169,6 +1169,84 @@ def delete_enquiryfollowup(request, enquiryfollowup_id):
 
         except tbl_enquiryfollowup.DoesNotExist:
             return JsonResponse({'error': 'Enquiry follow-up not found'}, status=404)
+
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+@csrf_exempt
+
+def dailylog(request):
+    if request.method == 'POST':
+        dailylog_date = request.POST.get('dailylogDate')
+        dailylog_intime = request.POST.get('dailylogIntime')
+        dailylog_outtime = request.POST.get('dailylogOuttime')
+        dailylog_remark = request.POST.get('dailylogRemark')
+        dailylog_progress = request.POST.get('dailylogProgress')
+        admission_id = tbl_admission.objects.get(id=request.POST.get('admissionId'))
+        batch_id = tbl_batch.objects.get(id=request.POST.get('batchId'))
+
+        # Create a new daily log record
+        dailylog_record = tbl_dailylog.objects.create(
+            dailylog_date=dailylog_date,
+            dailylog_intime=dailylog_intime,
+            dailylog_outtime=dailylog_outtime,
+            dailylog_remark=dailylog_remark,
+            dailylog_progress=dailylog_progress,
+            admission=admission_id,
+            batch=batch_id,
+        )
+        return JsonResponse({'msg': 'Daily log created successfully'}, status=201)
+
+    if request.method == 'GET':
+        dailylogs_data = list(
+            tbl_dailylog.objects
+            .values('id', 'dailylog_date', 'dailylog_intime', 'dailylog_outtime', 'dailylog_remark', 'dailylog_progress', 'admission_id', 'batch_id')
+            .order_by('dailylog_date')
+        )
+        return JsonResponse({'dailylogsData': dailylogs_data})
+
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+@csrf_exempt
+
+
+def delete_dailylog(request, dailylog_id):
+    if request.method == 'DELETE':
+        try:
+            dailylog_record = tbl_dailylog.objects.get(id=dailylog_id)
+            dailylog_record.delete()
+            return JsonResponse({'msg': 'Daily log deleted successfully'}, status=200)
+        except tbl_dailylog.DoesNotExist:
+            return JsonResponse({'error': 'Daily log not found'}, status=404)
+
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+@csrf_exempt
+
+def update_dailylog(request, dailylog_id):
+    if request.method == 'POST':
+        try:
+            dailylog_record = tbl_dailylog.objects.get(id=dailylog_id)
+            dailylog_date = request.POST.get('dailylogDate')
+            dailylog_intime = request.POST.get('dailylogIntime')
+            dailylog_outtime = request.POST.get('dailylogOuttime')
+            dailylog_remark = request.POST.get('dailylogRemark')
+            dailylog_progress = request.POST.get('dailylogProgress')
+            admission_id = tbl_admission.objects.get(id=request.POST.get('admissionId'))
+            batch_id = tbl_batch.objects.get(id=request.POST.get('batchId'))
+
+            # Update the daily log record
+            dailylog_record.dailylog_date = dailylog_date
+            dailylog_record.dailylog_intime = dailylog_intime
+            dailylog_record.dailylog_outtime = dailylog_outtime
+            dailylog_record.dailylog_remark = dailylog_remark
+            dailylog_record.dailylog_progress = dailylog_progress
+            dailylog_record.admission_id = admission_id
+            dailylog_record.batch_id = batch_id
+            dailylog_record.save()
+
+            return JsonResponse({'msg': 'Daily log updated successfully'}, status=200)
+        except tbl_dailylog.DoesNotExist:
+            return JsonResponse({'error': 'Daily log not found'}, status=404)
 
     return JsonResponse({'error': 'Method not allowed'}, status=405)
 

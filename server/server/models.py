@@ -1,5 +1,5 @@
 from django.db import models
-# from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 
 class tbl_academicyear(models.Model):
@@ -74,8 +74,6 @@ class tbl_fees(models.Model):
     financial_year = models.ForeignKey(tbl_financialyear, on_delete=models.CASCADE)
     technology = models.ForeignKey(tbl_technology, on_delete=models.CASCADE)
     program = models.ForeignKey(tbl_program, on_delete=models.CASCADE)
-
-
 
 class tbl_enquiry(models.Model):
     enquiry_date = models.DateField()
@@ -176,3 +174,18 @@ class tbl_dailytask(models.Model):
     project=models.ForeignKey(tbl_project,on_delete=models.CASCADE)
     dailytask_status=models.CharField(max_length=30,default='pending')
     dailytask_remark=models.CharField(max_length=500,null=True)
+
+
+class tbl_dailylog(models.Model):
+    dailylog_date = models.DateField()
+    dailylog_intime = models.TimeField()
+    dailylog_outtime = models.TimeField()
+    dailylog_remark = models.TextField()
+    dailylog_progress = models.IntegerField(default=0,
+        validators=[
+            MinValueValidator(0),
+            MaxValueValidator(100)
+        ]
+    )
+    admission=models.ForeignKey(tbl_admission, on_delete=models.CASCADE)
+    batch=models.ForeignKey(tbl_batch, on_delete=models.CASCADE)

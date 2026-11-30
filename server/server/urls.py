@@ -95,6 +95,10 @@ urlpatterns = [
     path('feesupdate/<int:fee_id>/', views.update_fee),
     path('feesdelete/<int:fee_id>/', views.delete_fee),
 
+    path('dailylog/', views.dailylog),
+    path('dailylogupdate/<int:dailylog_id>/', views.update_dailylog),
+    path('dailylogdelete/<int:dailylog_id>/', views.delete_dailylog)
 
-    
+
+
 ]
