@@ -60,11 +60,41 @@ urlpatterns = [
     path('enquiryfollowupdelete/<int:enquiryfollowup_id>/', views.delete_enquiryfollowup),
 
 
+    path('admission/', views.admission),
+    path('admissiondelete/<int:admission_id>/', views.delete_admission),
+    path('admissionupdate/<int:admission_id>/', views.update_admission),
+
+
+    path('batches/', views.batches),
+    path('assign_faculty/<int:bat_id>/', views.assign_faculty),
+    path('update_assign_faculty/<int:assignment_id>/', views.update_assign_faculty),
+    path('delete_assign_faculty/<int:assignment_id>/', views.delete_assign_faculty),
+
+
+    path('project_discussion/<int:bat_id>/', views.project_discussion),
+    path('accept_project_discussion/<int:project_id>/', views.accept_project_discussion),
+    path('reject_project_discussion/<int:project_id>/', views.reject_project_discussion),
+
+    path('projectdocument/<int:project_id>/', views.project_document),
+
+    path('backlog/<int:project_id>/', views.backlog),
+    path('backlogupdate/<int:backlog_id>/', views.update_backlog),
+    path('backlogdelete/<int:backlog_id>/', views.delete_backlog),
+
+    path('sprint/<int:project_id>/', views.sprint),
+    path('sprintdelete/<int:sprint_id>/', views.sprintdelete),
+    path('sprintcomplete/<int:sprint_id>/', views.sprintcomplete),
+    path('sprintremark/<int:sprint_id>/', views.sprintremark),
+
+
+    path('dailytask/<int:project_id>/', views.dailytask),
+    path('dailytaskcomplete/<int:dailytask_id>/', views.dailytaskcomplete),
+    path('dailytaskremark/<int:dailytask_id>/', views.dailytaskremark),
 
     path('fees/', views.fees),
     path('feesupdate/<int:fee_id>/', views.update_fee),
     path('feesdelete/<int:fee_id>/', views.delete_fee),
 
 
-
+    
 ]

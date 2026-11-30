@@ -1,6 +1,8 @@
 from django.http import JsonResponse
 from .models import *
 from django.views.decorators.csrf import csrf_exempt
+import uuid
+from django.db import transaction
 
 @csrf_exempt
 def home(request):
@@ -842,49 +844,105 @@ def update_technology(request, technology_id):
 def enquiry(request):
 
     if request.method == 'POST':
-        enquiry_date=request.POST.get("enquiryDate")
-        student_name = request.POST.get('studentName')
-        student_mobile = request.POST.get('studentMobile')
-        student_address = request.POST.get('studentAddress')
-        enquiry_details = request.POST.get('enquiryDetails')
-        enquiry_educationtype = request.POST.get('educationType')
-        enquiry_schoolname = request.POST.get('schoolName')
-        category_id = tbl_category.objects.get(id=request.POST.get('categoryId'))
-        college_id = tbl_college.objects.get(id=request.POST.get('collegeId'))
-        programme_id = tbl_program.objects.get(id=request.POST.get('programmeId'))
-        specialization_id = tbl_specialization.objects.get(id=request.POST.get('specializationId'))
-        enquiry_data_exists = tbl_enquiry.objects.filter(
-            enquiry_studentname=student_name,
-            enquiry_mobile=student_mobile,
-            enquiry_details=enquiry_details
-        ).exists()
 
-        if enquiry_data_exists:
-            return JsonResponse(
-                {'error': 'Enquiry already exists'},
-                status=400
+        try:
+            enquiry_date = request.POST.get("enquiryDate")
+            student_name = request.POST.get('studentName')
+            student_mobile = request.POST.get('studentMobile')
+            student_address = request.POST.get('studentAddress')
+            enquiry_details = request.POST.get('enquiryDetails')
+            enquiry_educationtype = request.POST.get('educationType')
+
+            category = tbl_category.objects.get(
+                id=request.POST.get('categoryId')
             )
 
-        tbl_enquiry.objects.create(
-            enquiry_date=enquiry_date,
-            enquiry_studentname=student_name,
-            enquiry_mobile=student_mobile,
-            enquiry_address=student_address,
-            enquiry_details=enquiry_details,
-            enquiry_educationtype=enquiry_educationtype,
-            enquiry_schoolname=enquiry_schoolname,
-            category=category_id,
-            college=college_id,
-            programme=programme_id,
-            specialization=specialization_id
-        )
+            # Default values
+            college = None
+            programme = None
+            specialization = None
+            enquiry_schoolname = None
+            enquiry_schoolclass = None
+            enquiry_qualification = None
 
-        return JsonResponse(
-            {'message': 'Enquiry added successfully'},
-            status=201
-        )
+            # College
+            if enquiry_educationtype == 'College':
 
-    if request.method == 'GET':
+                college = tbl_college.objects.get(
+                    id=request.POST.get('collegeId')
+                )
+
+                programme = tbl_program.objects.get(
+                    id=request.POST.get('programmeId')
+                )
+
+                specialization = tbl_specialization.objects.get(
+                    id=request.POST.get('specializationId')
+                )
+
+            # School
+            elif enquiry_educationtype == 'School':
+
+                enquiry_schoolname = request.POST.get('schoolName')
+                enquiry_schoolclass = request.POST.get('schoolClass')
+
+            # Other
+            elif enquiry_educationtype == 'Other':
+
+                enquiry_qualification = request.POST.get('qualification')
+
+            else:
+                return JsonResponse(
+                    {'error': 'Invalid education type'},
+                    status=400
+                )
+
+            enquiry_data_exists = tbl_enquiry.objects.filter(
+                enquiry_studentname=student_name,
+                enquiry_mobile=student_mobile,
+                enquiry_details=enquiry_details
+            ).exists()
+
+            if enquiry_data_exists:
+                return JsonResponse(
+                    {'error': 'Enquiry already exists'},
+                    status=400
+                )
+
+            tbl_enquiry.objects.create(
+                enquiry_date=enquiry_date,
+                enquiry_studentname=student_name,
+                enquiry_mobile=student_mobile,
+                enquiry_address=student_address,
+                enquiry_details=enquiry_details,
+                enquiry_educationtype=enquiry_educationtype,
+                enquiry_schoolname=enquiry_schoolname,
+                enquiry_schoolclass=enquiry_schoolclass,
+                enquiry_qualification=enquiry_qualification,
+                category=category,
+                college=college,
+                programme=programme,
+                specialization=specialization
+            )
+
+            return JsonResponse(
+                {'message': 'Enquiry added successfully'},
+                status=201
+            )
+
+        except tbl_category.DoesNotExist:
+            return JsonResponse({'error': 'Category not found'}, status=404)
+
+        except tbl_college.DoesNotExist:
+            return JsonResponse({'error': 'College not found'}, status=404)
+
+        except tbl_program.DoesNotExist:
+            return JsonResponse({'error': 'Programme not found'}, status=404)
+
+        except tbl_specialization.DoesNotExist:
+            return JsonResponse({'error': 'Specialization not found'}, status=404)
+
+    elif request.method == 'GET':
 
         enquiry_data = list(
             tbl_enquiry.objects
@@ -897,6 +955,8 @@ def enquiry(request):
                 'enquiry_details',
                 'enquiry_educationtype',
                 'enquiry_schoolname',
+                'enquiry_schoolclass',
+                'enquiry_qualification',
                 'enquiry_status',
                 'category_id',
                 'college_id',
@@ -906,9 +966,7 @@ def enquiry(request):
             .order_by('-id')
         )
 
-        return JsonResponse(
-            {'enquiryData': enquiry_data}
-        )
+        return JsonResponse({'enquiryData': enquiry_data})
 
     return JsonResponse(
         {'error': 'Method not allowed'},
@@ -917,30 +975,100 @@ def enquiry(request):
 
 @csrf_exempt
 def update_enquiry(request, enquiry_id):
+
     if request.method == 'POST':
+
         try:
             enquiry_record = tbl_enquiry.objects.get(id=enquiry_id)
+
+            enquiry_educationtype = request.POST.get('educationType')
+
+            # Default values
+            college = None
+            programme = None
+            specialization = None
+            enquiry_schoolname = None
+            enquiry_schoolclass = None
+            enquiry_qualification = None
+
+            # College
+            if enquiry_educationtype == 'College':
+
+                college = tbl_college.objects.get(
+                    id=request.POST.get('collegeId')
+                )
+
+                programme = tbl_program.objects.get(
+                    id=request.POST.get('programmeId')
+                )
+
+                specialization = tbl_specialization.objects.get(
+                    id=request.POST.get('specializationId')
+                )
+
+            # School
+            elif enquiry_educationtype == 'School':
+
+                enquiry_schoolname = request.POST.get('schoolName')
+                enquiry_schoolclass = request.POST.get('schoolClass')
+
+            # Other
+            elif enquiry_educationtype == 'Other':
+
+                enquiry_qualification = request.POST.get('qualification')
+
+            else:
+                return JsonResponse(
+                    {'error': 'Invalid education type'},
+                    status=400
+                )
+
+            category = tbl_category.objects.get(
+                id=request.POST.get('categoryId')
+            )
 
             enquiry_record.enquiry_date = request.POST.get("enquiryDate")
             enquiry_record.enquiry_studentname = request.POST.get('studentName')
             enquiry_record.enquiry_mobile = request.POST.get('studentMobile')
             enquiry_record.enquiry_address = request.POST.get('studentAddress')
             enquiry_record.enquiry_details = request.POST.get('enquiryDetails')
-            enquiry_record.enquiry_educationtype = request.POST.get('educationType')
-            enquiry_record.enquiry_schoolname = request.POST.get('schoolName')
-            enquiry_record.category = tbl_category.objects.get(id=request.POST.get('categoryId'))
-            enquiry_record.college = tbl_college.objects.get(id=request.POST.get('collegeId'))
-            enquiry_record.programme = tbl_program.objects.get(id=request.POST.get('programmeId'))
-            enquiry_record.specialization = tbl_specialization.objects.get(id=request.POST.get('specializationId'))
+            enquiry_record.enquiry_educationtype = enquiry_educationtype
+
+            enquiry_record.enquiry_schoolname = enquiry_schoolname
+            enquiry_record.enquiry_schoolclass = enquiry_schoolclass
+            enquiry_record.enquiry_qualification = enquiry_qualification
+
+            enquiry_record.category = category
+            enquiry_record.college = college
+            enquiry_record.programme = programme
+            enquiry_record.specialization = specialization
 
             enquiry_record.save()
 
-            return JsonResponse({'message': 'Enquiry updated successfully'}, status=200)
+            return JsonResponse(
+                {'message': 'Enquiry updated successfully'},
+                status=200
+            )
 
         except tbl_enquiry.DoesNotExist:
             return JsonResponse({'error': 'Enquiry not found'}, status=404)
 
-    return JsonResponse({'error': 'Method not allowed'}, status=405)
+        except tbl_category.DoesNotExist:
+            return JsonResponse({'error': 'Category not found'}, status=404)
+
+        except tbl_college.DoesNotExist:
+            return JsonResponse({'error': 'College not found'}, status=404)
+
+        except tbl_program.DoesNotExist:
+            return JsonResponse({'error': 'Programme not found'}, status=404)
+
+        except tbl_specialization.DoesNotExist:
+            return JsonResponse({'error': 'Specialization not found'}, status=404)
+
+    return JsonResponse(
+        {'error': 'Method not allowed'},
+        status=405
+    )
 
 
 @csrf_exempt
@@ -1044,3 +1172,1298 @@ def delete_enquiryfollowup(request, enquiryfollowup_id):
 
     return JsonResponse({'error': 'Method not allowed'}, status=405)
 
+
+
+# ADMISSION
+
+
+def create_admission_member(request, index, batch, category=None):
+
+    def get_value(field):
+        value = request.POST.get(f'{field}_{index}')
+
+        if value is None and index == 0:
+            value = request.POST.get(field)
+
+        return value
+
+    def get_file(field):
+        file = request.FILES.get(f'{field}_{index}')
+
+        if file is None and index == 0:
+            file = request.FILES.get(field)
+
+        return file
+
+    # Read form data
+    admission_regno = get_value('admissionNumber')
+    enquiry_id = get_value('selectEnquiry')
+    admission_name = get_value('admissionName')
+    admission_photo = get_file('admissionPhoto')
+    admission_dob = get_value('admissionDOB')
+    admission_gender = get_value('admissionGender')
+    admission_parentname = get_value('admissionParentName')
+    admission_mobile = get_value('admissionMobile')
+    admission_alternatemobile = get_value('admissionAlternateMobile')
+    admission_address = get_value('admissionAddress')
+    admission_pincode = get_value('admissionPincode')
+    admission_date = get_value('admissionDate')
+    admission_educationtype = get_value('admissionEducationType')
+
+    # Check duplicate registration number
+    if tbl_admission.objects.filter(
+        admission_regno=admission_regno
+    ).exists():
+        raise ValueError(
+            f"Admission number {admission_regno} already exists"
+        )
+
+    # Get enquiry
+    if enquiry_id:
+        enquiry = tbl_enquiry.objects.get(id=enquiry_id)
+    else:
+        enquiry = None
+
+    # Default education details
+    college = None
+    program = None
+    specialization = None
+    schoolname = None
+    schoolclass = None
+    qualification = None
+
+    # College
+    if admission_educationtype == 'College':
+
+        college = tbl_college.objects.get(
+            id=get_value('selectCollege')
+        )
+
+        program = tbl_program.objects.get(
+            id=get_value('selectProgram')
+        )
+
+        specialization = tbl_specialization.objects.get(
+            id=get_value('selectSpecialization')
+        )
+
+    # School
+    elif admission_educationtype == 'School':
+
+        schoolname = get_value('admissionSchoolName')
+        schoolclass = get_value('admissionSchoolClass')
+
+    # Other
+    elif admission_educationtype == 'Other':
+
+        qualification = get_value('admissionQualification')
+
+    else:
+        raise ValueError('Invalid education type')
+
+    # Create admission
+    admission_record = tbl_admission.objects.create(
+        admission_regno=admission_regno,
+        enquiry=enquiry,
+        batch=batch,
+        admission_studentname=admission_name,
+        admission_photo=admission_photo,
+        admission_dob=admission_dob,
+        admission_gender=admission_gender,
+        admission_parentname=admission_parentname,
+        admission_mobile=admission_mobile,
+        admission_alternatemobile=admission_alternatemobile,
+        admission_address=admission_address,
+        admission_pincode=admission_pincode,
+        admission_date=admission_date,
+        admission_educationtype=admission_educationtype,
+        college=college,
+        program=program,
+        specialization=specialization,
+        admission_schoolname=schoolname,
+        admission_schoolclass=schoolclass,
+        admission_qualification=qualification
+    )
+
+    return admission_record
+
+
+@csrf_exempt
+def admission(request):
+
+    if request.method == 'POST':
+
+        try:
+            batch_type = request.POST.get('batchType')
+
+            # Individual admission
+            if batch_type == 'Individual':
+                member_count = 1
+
+            # Group admission
+            elif batch_type == 'Group':
+
+                try:
+                    member_count = int(request.POST.get('memberCount', 0))
+                except (ValueError, TypeError):
+                    return JsonResponse({
+                        'error': 'Invalid member count'
+                    }, status=400)
+
+                if member_count < 2:
+                    return JsonResponse({
+                        'error': 'A group must have at least 2 members'
+                    }, status=400)
+
+            else:
+                return JsonResponse({
+                    'error': 'Invalid batch type'
+                }, status=400)
+
+            # Get common batch details
+            category = tbl_category.objects.get(
+                id=request.POST.get('selectCategory')
+            )
+
+            technology = tbl_technology.objects.get(
+                id=request.POST.get('selectTechnology')
+            )
+
+            with transaction.atomic():
+
+                # Create one batch
+                batch = tbl_batch.objects.create(
+                    batch_code='BAT-' + uuid.uuid4().hex[:8].upper(),
+                    batch_type=batch_type,
+                    batch_status='Active',
+                    category=category,
+                    technology=technology
+                )
+
+                created_admissions = []
+
+                # Create all members under the same batch
+                for i in range(member_count):
+
+                    admission_record = create_admission_member(
+                        request,
+                        i,
+                        batch
+                    )
+
+                    created_admissions.append(admission_record.id)
+
+            return JsonResponse({
+                'msg': 'Admission created successfully',
+                'batchId': batch.id,
+                'batchCode': batch.batch_code,
+                'batchType': batch.batch_type,
+                'admissionIds': created_admissions
+            }, status=201)
+
+        except ValueError as e:
+            return JsonResponse({'error': str(e)}, status=400)
+
+        except tbl_category.DoesNotExist:
+            return JsonResponse({'error': 'Category not found'}, status=404)
+
+        except tbl_technology.DoesNotExist:
+            return JsonResponse({'error': 'Technology not found'}, status=404)
+
+        except tbl_enquiry.DoesNotExist:
+            return JsonResponse({'error': 'Enquiry not found'}, status=404)
+
+        except tbl_college.DoesNotExist:
+            return JsonResponse({'error': 'College not found'}, status=404)
+
+        except tbl_program.DoesNotExist:
+            return JsonResponse({'error': 'Programme not found'}, status=404)
+
+        except tbl_specialization.DoesNotExist:
+            return JsonResponse({'error': 'Specialization not found'}, status=404)
+
+    if request.method == 'GET':
+
+        admission_data = list(
+            tbl_admission.objects
+            .values(
+                'id',
+                'admission_regno',
+                'enquiry_id',
+                'batch_id',
+                'batch__batch_code',
+                'batch__batch_type',
+                'batch__category__category_name',
+                'batch__technology__technology_name',
+                'admission_studentname',
+                'admission_photo',
+                'admission_dob',
+                'admission_gender',
+                'admission_parentname',
+                'admission_mobile',
+                'admission_alternatemobile',
+                'admission_address',
+                'admission_pincode',
+                'admission_date',
+                'admission_educationtype',
+                'college_id',
+                'program_id',
+                'program__program_name',
+                'specialization_id',
+                'specialization__specialization_name',
+                'admission_schoolname',
+                'admission_schoolclass',
+                'admission_qualification',
+            )
+            .order_by('-id')
+        )
+
+        return JsonResponse({
+            'AdmissionData': admission_data
+        })
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+
+@csrf_exempt
+def delete_admission(request, admission_id):
+
+    if request.method == 'DELETE':
+        try:
+            with transaction.atomic():
+
+                admission_record = tbl_admission.objects.get(
+                    id=admission_id
+                )
+
+                # Get the batch before deleting admission.
+                batch = admission_record.batch
+
+                # Delete only the selected admission.
+                admission_record.delete()
+
+                # Check whether other students are using this batch.
+                remaining_members = tbl_admission.objects.filter(
+                    batch=batch
+                ).exists()
+
+                # Delete batch only if no admissions remain.
+                if not remaining_members:
+                    batch.delete()
+
+            return JsonResponse({
+                'msg': 'Admission deleted successfully'
+            }, status=200)
+
+        except tbl_admission.DoesNotExist:
+            return JsonResponse({
+                'error': 'Admission not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+# UPDATE ADMISSION
+
+@csrf_exempt
+def update_admission(request, admission_id):
+
+    if request.method == 'POST':
+
+        try:
+            admission_record = tbl_admission.objects.get(id=admission_id)
+
+            # Read form data
+            admission_regno = request.POST.get('admissionNumber')
+            enquiry_id = request.POST.get('selectEnquiry')
+            admission_name = request.POST.get('admissionName')
+            admission_dob = request.POST.get('admissionDOB')
+            admission_gender = request.POST.get('admissionGender')
+            admission_parentname = request.POST.get('admissionParentName')
+            admission_mobile = request.POST.get('admissionMobile')
+            admission_alternatemobile = request.POST.get('admissionAlternateMobile')
+            admission_address = request.POST.get('admissionAddress')
+            admission_pincode = request.POST.get('admissionPincode')
+            admission_date = request.POST.get('admissionDate')
+            admission_educationtype = request.POST.get('admissionEducationType')
+
+            # Check duplicate admission number
+            admission_record_exists = tbl_admission.objects.filter(
+                admission_regno=admission_regno
+            ).exclude(id=admission_id).exists()
+
+            if admission_record_exists:
+                return JsonResponse({
+                    'error': 'Admission number already exists'
+                }, status=400)
+
+            # Get enquiry
+            if enquiry_id:
+                enquiry = tbl_enquiry.objects.get(id=enquiry_id)
+            else:
+                enquiry = None
+
+            # Default education details
+            college = None
+            program = None
+            specialization = None
+            admission_schoolname = None
+            admission_schoolclass = None
+            admission_qualification = None
+
+            # College
+            if admission_educationtype == 'College':
+
+                college = tbl_college.objects.get(
+                    id=request.POST.get('selectCollege')
+                )
+
+                program = tbl_program.objects.get(
+                    id=request.POST.get('selectProgram')
+                )
+
+                specialization = tbl_specialization.objects.get(
+                    id=request.POST.get('selectSpecialization')
+                )
+
+            # School
+            elif admission_educationtype == 'School':
+
+                admission_schoolname = request.POST.get('admissionSchoolName')
+                admission_schoolclass = request.POST.get('admissionSchoolClass')
+
+            # Other
+            elif admission_educationtype == 'Other':
+
+                admission_qualification = request.POST.get('admissionQualification')
+
+            else:
+                return JsonResponse({
+                    'error': 'Invalid education type'
+                }, status=400)
+
+            # Update admission details
+            admission_record.admission_regno = admission_regno
+            admission_record.enquiry = enquiry
+            admission_record.admission_studentname = admission_name
+
+            # Update photo only if a new photo is uploaded
+            if request.FILES.get('admissionPhoto'):
+                admission_record.admission_photo = request.FILES.get(
+                    'admissionPhoto'
+                )
+
+            admission_record.admission_dob = admission_dob
+            admission_record.admission_gender = admission_gender
+            admission_record.admission_parentname = admission_parentname
+            admission_record.admission_mobile = admission_mobile
+            admission_record.admission_alternatemobile = admission_alternatemobile
+            admission_record.admission_address = admission_address
+            admission_record.admission_pincode = admission_pincode
+            admission_record.admission_date = admission_date
+            admission_record.admission_educationtype = admission_educationtype
+
+            admission_record.college = college
+            admission_record.program = program
+            admission_record.specialization = specialization
+
+            admission_record.admission_schoolname = admission_schoolname
+            admission_record.admission_schoolclass = admission_schoolclass
+            admission_record.admission_qualification = admission_qualification
+
+            # Keep existing batch
+            admission_record.save()
+
+            return JsonResponse({
+                'msg': 'Admission updated successfully',
+                'admissionId': admission_record.id,
+                'batchId': admission_record.batch_id
+            }, status=200)
+
+        except tbl_admission.DoesNotExist:
+            return JsonResponse({
+                'error': 'Admission not found'
+            }, status=404)
+
+        except tbl_enquiry.DoesNotExist:
+            return JsonResponse({
+                'error': 'Enquiry not found'
+            }, status=404)
+
+        except tbl_college.DoesNotExist:
+            return JsonResponse({
+                'error': 'College not found'
+            }, status=404)
+
+        except tbl_program.DoesNotExist:
+            return JsonResponse({
+                'error': 'Programme not found'
+            }, status=404)
+
+        except tbl_specialization.DoesNotExist:
+            return JsonResponse({
+                'error': 'Specialization not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+
+def batches(request):
+
+    if request.method == 'GET':
+
+        batch_id = request.GET.get('batchId')
+
+        # View one batch's details
+        if batch_id:
+
+            try:
+                batch = tbl_batch.objects.select_related(
+                    'category',
+                    'technology'
+                ).get(id=batch_id)
+
+                members = batch.tbl_admission_set.all()
+
+                members_data = []
+
+                for member in members:
+                    members_data.append({
+                        'admission_id': member.id,
+                        'admission_number': member.admission_regno,
+                        'student_name': member.admission_studentname,
+                        'student_mobile': member.admission_mobile
+                    })
+
+                return JsonResponse({
+                    'BatchId': batch.batch_code,
+                    'Category': batch.category.category_name,
+                    'BatchType': batch.batch_type,
+                    'Technology': batch.technology.technology_name,
+                    'Status': batch.batch_status,
+                    'MemberCount': len(members_data),
+                    'BatchMembers': members_data
+                })
+
+            except tbl_batch.DoesNotExist:
+                return JsonResponse(
+                    {'error': 'Batch not found'},
+                    status=404
+                )
+
+        # Get all batches
+        batches = tbl_batch.objects.select_related(
+            'category',
+            'technology'
+        ).prefetch_related(
+            'tbl_admission_set'
+        ).order_by('-id')
+
+        batches_data = []
+
+        for batch in batches:
+
+            members = batch.tbl_admission_set.all()
+
+            students = [
+                member.admission_studentname
+                for member in members
+            ]
+
+            batches_data.append({
+                'id': batch.id,
+                'batch_code': batch.batch_code,
+                'batch_type': batch.batch_type,
+                'batch_status': batch.batch_status,
+                'category': batch.category.category_name,
+                'technology': batch.technology.technology_name,
+                'member_count': len(students),
+                'students': students
+            })
+
+        return JsonResponse({
+            'BatchesData': batches_data
+        })
+
+    return JsonResponse(
+        {'error': 'Method not allowed'},
+        status=405
+    )
+
+
+
+@csrf_exempt
+def assign_faculty(request, bat_id):
+
+    if request.method == 'POST':
+
+        try:
+            batch = tbl_batch.objects.get(id=bat_id)
+
+            faculty_id = request.POST.get('facultyId')
+
+            if not faculty_id:
+                return JsonResponse(
+                    {'error': 'Faculty ID is required'}, status=400
+                )
+
+            user = tbl_user.objects.get(id=faculty_id)
+
+            duplicate = tbl_facultyassignment.objects.filter(
+                batch=batch,
+                user=user
+            ).exists()
+
+            if duplicate:
+                return JsonResponse(
+                    {'error': 'Faculty already assigned'}, status=400
+                )
+
+            assignment = tbl_facultyassignment.objects.create(
+                batch=batch,
+                user=user
+            )
+
+            return JsonResponse({
+                'msg': 'Faculty assigned successfully',
+                'assignmentId': assignment.id
+            }, status=201)
+
+        except tbl_batch.DoesNotExist:
+            return JsonResponse(
+                {'error': 'Batch not found'}, status=404
+            )
+
+        except tbl_user.DoesNotExist:
+            return JsonResponse(
+                {'error': 'Faculty not found'}, status=404
+            )
+
+    elif request.method == 'GET':
+
+        try:
+            batch = tbl_batch.objects.get(id=bat_id)
+
+            assignments = tbl_facultyassignment.objects.filter(
+                batch=batch
+            )
+
+            assignment_data = []
+
+            for assignment in assignments:
+
+                assignment_data.append({
+                    'assignmentId': assignment.id,
+                    'batchId': batch.id,
+                    'batchCode': batch.batch_code,
+                    'batchType': batch.batch_type,
+                    'facultyId': assignment.user.id,
+                    'facultyName': assignment.user.user_name
+                })
+
+            return JsonResponse({
+                'BatchId': batch.batch_code,
+                'BatchType': batch.batch_type,
+                'AssignmentData': assignment_data
+            })
+
+        except tbl_batch.DoesNotExist:
+            return JsonResponse(
+                {'error': 'Batch not found'}, status=404
+            )
+
+    return JsonResponse(
+        {'error': 'Method not allowed'}, status=405
+    )
+
+
+@csrf_exempt
+def update_assign_faculty(request, assignment_id):
+
+    if request.method == 'POST':
+
+        try:
+            assignment = tbl_facultyassignment.objects.get(
+                id=assignment_id
+            )
+
+            faculty_id = request.POST.get('facultyId')
+
+            if not faculty_id:
+                return JsonResponse(
+                    {'error': 'Faculty ID is required'}, status=400
+                )
+
+            user = tbl_user.objects.get(id=faculty_id)
+
+            duplicate = tbl_facultyassignment.objects.filter(
+                batch=assignment.batch,
+                user=user
+            ).exclude(id=assignment.id).exists()
+
+            if duplicate:
+                return JsonResponse(
+                    {'error': 'Faculty already assigned'}, status=400
+                )
+
+            assignment.user = user
+            assignment.save()
+
+            return JsonResponse({
+                'msg': 'Faculty assignment updated successfully'
+            })
+
+        except tbl_facultyassignment.DoesNotExist:
+            return JsonResponse(
+                {'error': 'Assignment not found'}, status=404
+            )
+
+        except tbl_user.DoesNotExist:
+            return JsonResponse(
+                {'error': 'Faculty not found'}, status=404
+            )
+
+    return JsonResponse(
+        {'error': 'Method not allowed'}, status=405
+    )
+
+
+@csrf_exempt
+def delete_assign_faculty(request, assignment_id):
+
+    if request.method == 'DELETE':
+
+        try:
+            assignment = tbl_facultyassignment.objects.get(
+                id=assignment_id
+            )
+
+            assignment.delete()
+
+            return JsonResponse({
+                'msg': 'Faculty assignment deleted successfully'
+            })
+
+        except tbl_facultyassignment.DoesNotExist:
+            return JsonResponse(
+                {'error': 'Assignment not found'}, status=404
+            )
+
+    return JsonResponse(
+        {'error': 'Method not allowed'}, status=405
+    )
+
+
+
+
+@csrf_exempt
+def project_discussion(request, bat_id):
+
+    if request.method == 'POST':
+
+        try:
+            batch = tbl_batch.objects.get(id=bat_id)
+
+            project_title = request.POST.get('projectTitle')
+            project_description = request.POST.get('projectDescription')
+            project_abstract = request.FILES.get('projectAbstract')
+            project_usecasediagram = request.FILES.get('projectUseCaseDiagram')
+
+            if not project_title:
+                return JsonResponse(
+                    {'error': 'Project title is required'},
+                    status=400
+                )
+
+            tbl_project.objects.create(
+                batch=batch,
+                project_title=project_title,
+                project_description=project_description,
+                project_abstract=project_abstract,
+                project_usecasediagram=project_usecasediagram
+            )
+
+            return JsonResponse({
+                'msg': 'Project discussion added successfully'
+            }, status=201)
+
+        except tbl_batch.DoesNotExist:
+            return JsonResponse(
+                {'error': 'Batch not found'}, status=404
+            )
+
+    elif request.method == 'GET':
+
+        try:
+            batch = tbl_batch.objects.get(id=bat_id)
+
+            projects = tbl_project.objects.filter(
+                batch=batch
+            ).order_by('-id')
+
+            project_data = []
+
+            for project in projects:
+
+                project_data.append({
+                    'projectId': project.id,
+                    'batchId': batch.id,
+                    'batchCode': batch.batch_code,
+                    'batchType': batch.batch_type,
+                    'projectTitle': project.project_title,
+                    'projectDescription': project.project_description,
+                    'projectAbstract': project.project_abstract.url if project.project_abstract else None,
+                    'projectUseCaseDiagram': project.project_usecasediagram.url if project.project_usecasediagram else None,
+                    'projectStatus': project.project_status
+                })
+
+            return JsonResponse({
+                'BatchId': batch.batch_code,
+                'BatchType': batch.batch_type,
+                'ProjectData': project_data
+            })
+
+        except tbl_batch.DoesNotExist:
+            return JsonResponse(
+                {'error': 'Batch not found'}, status=404
+            )
+
+    return JsonResponse(
+        {'error': 'Method not allowed'}, status=405
+    )
+
+def accept_project_discussion(request, project_id):
+
+    if request.method == 'POST':
+
+        try:
+            project = tbl_project.objects.get(id=project_id)
+            project.project_status = 'Accepted'
+            project.save()
+
+            return JsonResponse({
+                'msg': 'Project discussion accepted successfully'
+            })
+
+        except tbl_project.DoesNotExist:
+            return JsonResponse({
+                'error': 'Project not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+
+def reject_project_discussion(request, project_id):
+
+    if request.method == 'POST':
+
+        try:
+            project = tbl_project.objects.get(id=project_id)
+            project.project_status = 'Rejected'
+            project.save()
+
+            return JsonResponse({
+                'msg': 'Project discussion rejected successfully'
+            })
+
+        except tbl_project.DoesNotExist:
+            return JsonResponse({
+                'error': 'Project not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+
+
+@csrf_exempt
+def project_document(request, project_id):
+
+    if request.method == 'POST':
+        try:
+            project = tbl_project.objects.get(id=project_id)
+
+            document_name = request.POST.get('documentName')
+            document_file = request.FILES.get('documentFile')
+
+            if not document_name or not document_file:
+                return JsonResponse({
+                    'error': 'Document name and file are required'
+                }, status=400)
+
+            document = tbl_projectdocument.objects.create(
+                project=project,
+                projectdocument_name=document_name,
+                projectdocument_path=document_file
+            )
+
+            return JsonResponse({
+                'msg': 'Document added successfully',
+                'documentId': document.id
+            }, status=201)
+
+        except tbl_project.DoesNotExist:
+            return JsonResponse({
+                'error': 'Project not found'
+            }, status=404)
+
+    elif request.method == 'GET':
+        try:
+            project = tbl_project.objects.get(id=project_id)
+
+            documents = tbl_projectdocument.objects.filter(
+                project=project
+            )
+
+            document_data = []
+
+            for document in documents:
+                document_data.append({
+                    'documentId': document.id,
+                    'projectId': project.id,
+                    'documentName': document.projectdocument_name,
+                    'documentPath': document.projectdocument_path.url
+                })
+
+            return JsonResponse({
+                'projectId': project.id,
+                'projectTitle': project.project_title,
+                'DocumentData': document_data
+            })
+
+        except tbl_project.DoesNotExist:
+            return JsonResponse({
+                'error': 'Project not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+
+
+@csrf_exempt
+def backlog(request, project_id):
+    if request.method == 'POST':
+        try:
+            project = tbl_project.objects.get(id=project_id)
+
+            backlog_title = request.POST.get('backlogTitle')
+            backlog_description = request.POST.get('backlogDescription')
+            backlog_estimatedhours = request.POST.get('backlogEstimatedHours')
+
+            if not backlog_title:
+                return JsonResponse({
+                    'error': 'Backlog title is required'
+                }, status=400)
+
+            backlog = tbl_backlog.objects.create(
+                project=project,
+                backlog_title=backlog_title,
+                backlog_description=backlog_description,
+                backlog_estimatedhours=backlog_estimatedhours
+            )
+
+            return JsonResponse({
+                'msg': 'Backlog added successfully',
+                'backlogId': backlog.id
+            }, status=201)
+
+        except tbl_project.DoesNotExist:
+            return JsonResponse({
+                'error': 'Project not found'
+            }, status=404)
+
+    if request.method == 'GET':
+        try:
+            project = tbl_project.objects.get(id=project_id)
+
+            backlogs = tbl_backlog.objects.filter(
+                project=project
+            ).order_by('-id')
+
+            backlog_data = []
+
+            for backlog in backlogs:
+                backlog_data.append({
+                    'backlogId': backlog.id,
+                    'projectId': project.id,
+                    'backlogTitle': backlog.backlog_title,
+                    'backlogDescription': backlog.backlog_description,
+                    'backlogStatus': backlog.backlog_status,
+                    'backlogEstimatedHours': backlog.backlog_estimatedhours
+                })
+
+            return JsonResponse({
+                'projectId': project.id,
+                'projectTitle': project.project_title,
+                'BacklogData': backlog_data
+            })
+
+        except tbl_project.DoesNotExist:
+            return JsonResponse({
+                'error': 'Project not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+@csrf_exempt
+def update_backlog(request, backlog_id):
+    if request.method == 'POST':
+        try:
+            backlog_record = tbl_backlog.objects.get(id=backlog_id)
+
+            backlog_record.backlog_title = request.POST.get('backlogTitle')
+            backlog_record.backlog_description = request.POST.get('backlogDescription')
+            backlog_record.backlog_estimatedhours = request.POST.get('backlogEstimatedHours')
+
+            backlog_record.save()
+
+            return JsonResponse({'message': 'Backlog updated successfully'}, status=200)
+
+        except tbl_backlog.DoesNotExist:
+            return JsonResponse({'error': 'Backlog not found'}, status=404)
+
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+@csrf_exempt
+def delete_backlog(request, backlog_id):
+    if request.method == 'DELETE':
+        try:
+            backlog_record = tbl_backlog.objects.get(id=backlog_id)
+            backlog_record.delete()
+            return JsonResponse({'message': 'Backlog deleted successfully'}, status=200)
+
+        except tbl_backlog.DoesNotExist:
+            return JsonResponse({'error': 'Backlog not found'}, status=404)
+
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+
+
+@csrf_exempt
+def sprint(request, project_id):
+
+    if request.method == 'POST':
+        try:
+            project = tbl_project.objects.get(id=project_id)
+
+            sprint_name = request.POST.get('sprintName')
+            sprint_date = request.POST.get('sprintDate')
+            backlog_ids = request.POST.getlist('backlogIds')
+
+            if not sprint_name or not sprint_date:
+                return JsonResponse({
+                    'error': 'Sprint name and date are required'
+                }, status=400)
+
+            if not backlog_ids:
+                return JsonResponse({
+                    'error': 'Please select at least one backlog'
+                }, status=400)
+
+            with transaction.atomic():
+
+                sprint_record = tbl_sprint.objects.create(
+                    project=project,
+                    sprint_name=sprint_name,
+                    sprint_date=sprint_date
+                )
+
+                for backlog_id in backlog_ids:
+
+                    backlog_record = tbl_backlog.objects.get(
+                        id=backlog_id
+                    )
+
+                    tbl_sprintbacklog.objects.create(
+                        sprint=sprint_record,
+                        backlog=backlog_record
+                    )
+
+            return JsonResponse({
+                'msg': 'Sprint added successfully',
+                'sprintId': sprint_record.id
+            }, status=201)
+
+        except tbl_project.DoesNotExist:
+            return JsonResponse({
+                'error': 'Project not found'
+            }, status=404)
+
+        except tbl_backlog.DoesNotExist:
+            return JsonResponse({
+                'error': 'Backlog not found'
+            }, status=404)
+
+    elif request.method == 'GET':
+        try:
+            project = tbl_project.objects.get(id=project_id)
+
+            sprints = tbl_sprint.objects.filter(
+                project=project
+            ).order_by('-id')
+
+            sprint_data = []
+
+            for sprint_record in sprints:
+
+                sprint_backlogs = tbl_sprintbacklog.objects.filter(
+                    sprint=sprint_record
+                )
+
+                backlog_data = []
+
+                for item in sprint_backlogs:
+                    backlog_data.append({
+                        'backlogId': item.backlog.id,
+                        'backlogTitle': item.backlog.backlog_title
+                    })
+
+                sprint_data.append({
+                    'sprintId': sprint_record.id,
+                    'sprintName': sprint_record.sprint_name,
+                    'sprintDate': sprint_record.sprint_date,
+                    'sprintStatus': sprint_record.sprint_status,
+                    'sprintRemark': sprint_record.sprint_remark,
+                    'BacklogData': backlog_data
+                })
+
+            return JsonResponse({
+                'projectId': project.id,
+                'projectTitle': project.project_title,
+                'SprintData': sprint_data
+            })
+
+        except tbl_project.DoesNotExist:
+            return JsonResponse({
+                'error': 'Project not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+@csrf_exempt
+def sprintdelete(request, sprint_id):
+
+    if request.method == 'DELETE':
+
+        try:
+            sprint_record = tbl_sprint.objects.get(id=sprint_id)
+            sprint_record.delete()
+
+            return JsonResponse({
+                'msg': 'Sprint deleted successfully'
+            })
+
+        except tbl_sprint.DoesNotExist:
+            return JsonResponse({
+                'error': 'Sprint not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+def sprintcomplete(request, sprint_id):
+
+    if request.method == 'POST':
+
+        try:
+            sprint_record = tbl_sprint.objects.get(id=sprint_id)
+            sprint_record.sprint_status = 'Completed'
+            sprint_record.save()
+
+            return JsonResponse({
+                'msg': 'Sprint marked as completed successfully'
+            })
+
+        except tbl_sprint.DoesNotExist:
+            return JsonResponse({
+                'error': 'Sprint not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+
+@csrf_exempt
+def sprintremark(request, sprint_id):
+
+    if request.method == 'POST':
+
+        try:
+            sprint_record = tbl_sprint.objects.get(id=sprint_id)
+
+            remark = request.POST.get('sprintRemark')
+
+            if not remark:
+                return JsonResponse({
+                    'error': 'Sprint remark is required'
+                }, status=400)
+
+            sprint_record.sprint_remark = remark
+            sprint_record.save()
+
+            return JsonResponse({
+                'msg': 'Sprint remark added successfully'
+            })
+
+        except tbl_sprint.DoesNotExist:
+            return JsonResponse({
+                'error': 'Sprint not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+
+
+@csrf_exempt
+def dailytask(request, project_id):
+
+    if request.method == 'POST':
+        try:
+            project = tbl_project.objects.get(id=project_id)
+
+            dailytask_date = request.POST.get('dailytaskDate')
+            dailytask_hours = request.POST.get('dailytaskHours')
+            dailytask_description = request.POST.get('dailytaskDescription')
+            backlog_id = request.POST.get('backlogId')
+
+            if not dailytask_date or not dailytask_hours or not backlog_id:
+                return JsonResponse({
+                    'error': 'Date, hours, and backlog are required'
+                }, status=400)
+
+            backlog_record = tbl_backlog.objects.get(id=backlog_id)
+
+            dailytask_record = tbl_dailytask.objects.create(
+                project=project,
+                backlog=backlog_record,
+                dailytask_date=dailytask_date,
+                dailytask_estimatedhours=dailytask_hours,
+                dailytask_description=dailytask_description
+            )
+
+            return JsonResponse({
+                'msg': 'Daily task added successfully',
+                'dailytaskId': dailytask_record.id
+            }, status=201)
+
+        except tbl_project.DoesNotExist:
+            return JsonResponse({
+                'error': 'Project not found'
+            }, status=404)
+
+        except tbl_backlog.DoesNotExist:
+            return JsonResponse({
+                'error': 'Backlog not found'
+            }, status=404)
+
+    elif request.method == 'GET':
+        try:
+            project = tbl_project.objects.get(id=project_id)
+
+            daily_tasks = tbl_dailytask.objects.filter(
+                project=project
+            ).order_by('-id')
+
+            daily_task_data = []
+
+            for task in daily_tasks:
+                daily_task_data.append({
+                    'dailytaskId': task.id,
+                    'projectId': project.id,
+                    'backlogId': task.backlog.id,
+                    'backlogTitle': task.backlog.backlog_title,
+                    'dailytaskDate': task.dailytask_date,
+                    'dailytaskHours': task.dailytask_estimatedhours,
+                    'dailytaskDescription': task.dailytask_description,
+                    'dailytaskStatus': task.dailytask_status,
+                    'dailytaskRemark': task.dailytask_remark
+                })
+
+            return JsonResponse({
+                'projectId': project.id,
+                'projectTitle': project.project_title,
+                'dailyTasks': daily_task_data
+            })
+
+        except tbl_project.DoesNotExist:
+            return JsonResponse({
+                'error': 'Project not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+
+@csrf_exempt
+def dailytaskcomplete(request, dailytask_id):
+
+    if request.method == 'POST':
+
+        try:
+            dailytask_record = tbl_dailytask.objects.get(id=dailytask_id)
+            dailytask_record.dailytask_status = 'Completed'
+            dailytask_record.save()
+
+            return JsonResponse({
+                'msg': 'Daily task marked as completed successfully'
+            })
+
+        except tbl_dailytask.DoesNotExist:
+            return JsonResponse({
+                'error': 'Daily task not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+@csrf_exempt
+def dailytaskremark(request, dailytask_id):
+
+    if request.method == 'POST':
+
+        try:
+            dailytask_record = tbl_dailytask.objects.get(id=dailytask_id)
+
+            remark = request.POST.get('dailytaskRemark')
+
+            if not remark:
+                return JsonResponse({
+                    'error': 'Daily task remark is required'
+                }, status=400)
+
+            dailytask_record.dailytask_remark = remark
+            dailytask_record.save()
+
+            return JsonResponse({
+                'msg': 'Daily task remark added successfully'
+            })
+
+        except tbl_dailytask.DoesNotExist:
+            return JsonResponse({
+                'error': 'Daily task not found'
+            }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
