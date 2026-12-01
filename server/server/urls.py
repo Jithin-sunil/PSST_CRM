@@ -25,15 +25,7 @@ urlpatterns = [
     path('usersupdate/<int:user_id>/', views.update_user),
     path('usersdelete/<int:user_id>/', views.delete_user),
 
-    path('roles/', views.roles),
-    path('rolesupdate/<int:role_id>/', views.update_role),
-    path('rolesdelete/<int:role_id>/', views.delete_role),
-
-
-    path('screens/', views.screens),
-    path('role-screens/<int:role_id>/', views.role_screens),
-
-    
+   
     path('programme/', views.programme),
     path('programmedelete/<int:programme_id>/', views.delete_programme),
     path('programmeupdate/<int:programme_id>/', views.update_programme),
@@ -95,10 +87,25 @@ urlpatterns = [
     path('feesupdate/<int:fee_id>/', views.update_fee),
     path('feesdelete/<int:fee_id>/', views.delete_fee),
 
+      path('roles/', views.roles),
+    path('rolesupdate/<int:role_id>/', views.update_role),
+    path('rolesdelete/<int:role_id>/', views.delete_role),
+
+
+    path('screens/', views.screens),
+    path('role-screens/<int:role_id>/', views.role_screens),
+
+    
+    path('user-role-mapping/', views.save_user_role_mapping),
+    path('user-role-mapping-list/', views.user_role_mapping_list),
+    path('user-role-mapping-edit/<int:user_id>/', views.edit_user_role_mapping),
+    path('user-role-mapping-delete/<int:user_id>/', views.delete_user_role_mapping),
+
     path('dailylog/', views.dailylog),
     path('dailylogupdate/<int:dailylog_id>/', views.update_dailylog),
     path('dailylogdelete/<int:dailylog_id>/', views.delete_dailylog)
 
 
 
+    
 ]

@@ -3,6 +3,7 @@ from . models import *
 from django.views.decorators.csrf import csrf_exempt
 import uuid
 from django.db import transaction
+import json
 
 @csrf_exempt
 def home(request):
@@ -437,154 +438,7 @@ def update_college(request, college_id):
 
 
 
-@csrf_exempt
-def roles(request):
-    if request.method == 'POST':
-        role_name = request.POST.get('roleName', '').strip()
 
-        if not role_name:
-            return JsonResponse({'error': 'Role name is required'}, status=400)
-
-        if tbl_role.objects.filter(role_name__iexact=role_name).exists():
-            return JsonResponse({'error': 'Role name already exists'}, status=400)
-
-        role_record = tbl_role.objects.create(
-            role_name=role_name,
-        )
-        return JsonResponse({'msg': 'Role created successfully'}, status=201)
-
-    if request.method == 'GET':
-        roles_data = list(
-            tbl_role.objects
-            .values('id', 'role_name')
-            .order_by('role_name')
-        )
-        return JsonResponse({'rolesData': roles_data})
-
-    return JsonResponse({'error': 'Method not allowed'}, status=405)
-
-@csrf_exempt
-def update_role(request, role_id):
-    if request.method == 'POST':
-        try:
-            role_record = tbl_role.objects.get(id=role_id)
-            role_name = request.POST.get('roleName', '').strip()
-
-            if not role_name:
-                return JsonResponse({'error': 'Role name is required'}, status=400)
-
-            if tbl_role.objects.filter(
-                role_name__iexact=role_name
-            ).exclude(id=role_id).exists():
-                return JsonResponse({'error': 'Role name already exists'}, status=400)
-
-            role_record.role_name = role_name
-            role_record.save()
-
-            return JsonResponse({'msg': 'Role updated successfully'}, status=200)
-
-        except tbl_role.DoesNotExist:
-            return JsonResponse({'error': 'Role not found'}, status=404)
-
-    return JsonResponse({'error': 'Method not allowed'}, status=405)
-
-@csrf_exempt
-def delete_role(request, role_id):
-    if request.method == 'DELETE':
-        try:
-            role_record = tbl_role.objects.get(id=role_id)
-            role_record.delete()
-
-            return JsonResponse({'msg': 'Role deleted successfully'}, status=200)
-
-        except tbl_role.DoesNotExist:
-            return JsonResponse({'error': 'Role not found'}, status=404)
-
-    return JsonResponse({'error': 'Method not allowed'}, status=405)
-
-
-
-@csrf_exempt
-def screens(request):
-
-    if request.method == 'POST':
-
-        screen_code = request.POST.get('screenCode', '').strip().upper()
-        screen_name = request.POST.get('screenName', '').strip()
-        screen_module = request.POST.get('screenModule', '').strip()
-
-        if not screen_code or not screen_name or not screen_module:
-            return JsonResponse({
-                'error': 'All fields are required'
-            }, status=400)
-
-        if tbl_screen.objects.filter(screen_code__iexact=screen_code).exists():
-            return JsonResponse({
-                'error': 'Screen code already exists'
-            }, status=400)
-
-        tbl_screen.objects.create(
-            screen_code=screen_code,
-            screen_name=screen_name,
-            screen_module=screen_module
-        )
-
-        return JsonResponse({
-            'msg': 'Screen registered successfully'
-        }, status=201)
-
-    if request.method == 'GET':
-
-        screens_data = list(
-            tbl_screen.objects
-            .values('id', 'screen_code', 'screen_name', 'screen_module')
-            .order_by('screen_module', 'screen_name')
-        )
-
-        return JsonResponse({
-            'screensData': screens_data
-        })
-
-    return JsonResponse({
-        'error': 'Method not allowed'
-    }, status=405)
-
-
-
-@csrf_exempt
-def role_screens(request, role_id):
-
-    if request.method == 'GET':
-
-        try:
-            role = tbl_role.objects.get(id=role_id)
-
-        except tbl_role.DoesNotExist:
-            return JsonResponse({
-                'error': 'Role not found'
-            }, status=404)
-
-        screens_data = list(
-            tbl_rolescreen.objects
-            .filter(role=role)
-            .values(
-                'screen__id',
-                'screen__screen_code',
-                'screen__screen_name',
-                'screen__screen_module'
-            )
-            .order_by('screen__screen_module', 'screen__screen_name')
-        )
-
-        return JsonResponse({
-            'roleId': role.id,
-            'roleName': role.role_name,
-            'screensData': screens_data
-        })
-
-    return JsonResponse({
-        'error': 'Method not allowed'
-    }, status=405)
 
 
 
@@ -1145,7 +999,7 @@ def update_enquiryfollowup(request, enquiryfollowup_id):
         try:
             enquiry_followup_record = tbl_enquiryfollowup.objects.get(id=enquiryfollowup_id)
 
-            enquiry_followup_record.enquiry_id = tbl_enquiry.objects.get(id=request.POST.get('enquiryId'))
+            enquiry_followup_record.enquiry = tbl_enquiry.objects.get(id=request.POST.get('enquiryId'))
             enquiry_followup_record.enquiryfollowup_date = request.POST.get('enquiryFollowupDate')
             enquiry_followup_record.enquiryfollowup_details = request.POST.get('enquiryFollowupDetails')
             enquiry_followup_record.enquiryfollowup_status = request.POST.get('enquiryFollowupStatus')
@@ -2541,6 +2395,324 @@ def dailytaskremark(request, dailytask_id):
             return JsonResponse({
                 'error': 'Daily task not found'
             }, status=404)
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+@csrf_exempt
+def roles(request):
+    if request.method == 'POST':
+        role_name = request.POST.get('roleName', '').strip()
+
+        if not role_name:
+            return JsonResponse({'error': 'Role name is required'}, status=400)
+
+        if tbl_role.objects.filter(role_name__iexact=role_name).exists():
+            return JsonResponse({'error': 'Role name already exists'}, status=400)
+
+        tbl_role.objects.create(role_name=role_name)
+
+        return JsonResponse({'msg': 'Role created successfully'}, status=201)
+
+    if request.method == 'GET':
+        roles_data = list(
+            tbl_role.objects
+            .values('id', 'role_name')
+            .order_by('role_name')
+        )
+        return JsonResponse({'rolesData': roles_data})
+
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+@csrf_exempt
+def update_role(request, role_id):
+    if request.method == 'POST':
+        try:
+            role_record = tbl_role.objects.get(id=role_id)
+            role_name = request.POST.get('roleName', '').strip()
+
+            if not role_name:
+                return JsonResponse({'error': 'Role name is required'}, status=400)
+
+            if tbl_role.objects.filter(
+                role_name__iexact=role_name
+            ).exclude(id=role_id).exists():
+                return JsonResponse({'error': 'Role name already exists'}, status=400)
+
+            role_record.role_name = role_name
+            role_record.save()
+
+            return JsonResponse({'msg': 'Role updated successfully'}, status=200)
+
+        except tbl_role.DoesNotExist:
+            return JsonResponse({'error': 'Role not found'}, status=404)
+
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+@csrf_exempt
+def delete_role(request, role_id):
+    if request.method == 'DELETE':
+        try:
+            role_record = tbl_role.objects.get(id=role_id)
+            role_record.delete()
+
+            return JsonResponse({'msg': 'Role deleted successfully'}, status=200)
+
+        except tbl_role.DoesNotExist:
+            return JsonResponse({'error': 'Role not found'}, status=404)
+
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+@csrf_exempt
+def screens(request):
+    if request.method == 'POST':
+        screen_code = request.POST.get('screenCode', '').strip().upper()
+        screen_name = request.POST.get('screenName', '').strip()
+        screen_module = request.POST.get('screenModule', '').strip()
+
+        if not screen_code or not screen_name or not screen_module:
+            return JsonResponse({'error': 'All fields are required'}, status=400)
+
+        if tbl_screen.objects.filter(screen_code__iexact=screen_code).exists():
+            return JsonResponse({'error': 'Screen code already exists'}, status=400)
+
+        tbl_screen.objects.create(
+            screen_code=screen_code,
+            screen_name=screen_name,
+            screen_module=screen_module
+        )
+
+        return JsonResponse({'msg': 'Screen registered successfully'}, status=201)
+
+    if request.method == 'GET':
+        screens_data = list(
+            tbl_screen.objects
+            .values('id', 'screen_code', 'screen_name', 'screen_module')
+            .order_by('screen_module', 'screen_name')
+        )
+
+        return JsonResponse({'screensData': screens_data})
+
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+@csrf_exempt
+def role_screens(request, role_id):
+    if request.method == 'GET':
+        try:
+            role = tbl_role.objects.get(id=role_id)
+
+        except tbl_role.DoesNotExist:
+            return JsonResponse({'error': 'Role not found'}, status=404)
+
+        screens_data = list(
+            tbl_rolescreen.objects
+            .filter(role=role)
+            .values(
+                'screen__id',
+                'screen__screen_code',
+                'screen__screen_name',
+                'screen__screen_module'
+            )
+            .order_by('screen__screen_module', 'screen__screen_name')
+        )
+
+        return JsonResponse({
+            'roleId': role.id,
+            'roleName': role.role_name,
+            'screensData': screens_data
+        })
+
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+@csrf_exempt
+def save_user_role_mapping(request):
+    if request.method == 'POST':
+
+        user_id = request.POST.get('userId')
+        role_ids = request.POST.getlist('roleIds')
+        screen_ids = request.POST.getlist('screenIds')
+
+        # Validate required fields
+        if not user_id or not role_ids:
+            return JsonResponse({
+                'error': 'User and roles are required'
+            }, status=400)
+
+        # Validate IDs
+        try:
+            user_id = int(user_id)
+
+            role_ids = list(dict.fromkeys(
+                int(role_id) for role_id in role_ids
+            ))
+
+            screen_ids = list(dict.fromkeys(
+                int(screen_id) for screen_id in screen_ids
+            ))
+
+        except ValueError:
+            return JsonResponse({
+                'error': 'Invalid user, role or screen ID'
+            }, status=400)
+
+        # Get user
+        try:
+            user = tbl_user.objects.get(id=user_id)
+
+        except tbl_user.DoesNotExist:
+            return JsonResponse({
+                'error': 'User not found'
+            }, status=404)
+
+        # Validate selected roles
+        roles_data = tbl_role.objects.filter(id__in=role_ids)
+
+        if roles_data.count() != len(role_ids):
+            return JsonResponse({
+                'error': 'Invalid role selected'
+            }, status=400)
+
+        # Validate selected screens
+        screens_data = tbl_screen.objects.filter(id__in=screen_ids)
+
+        if screens_data.count() != len(screen_ids):
+            return JsonResponse({
+                'error': 'Invalid screen selected'
+            }, status=400)
+
+        # Save mapping
+        with transaction.atomic():
+
+            tbl_userrole.objects.filter(user=user).delete()
+            tbl_userscreen.objects.filter(user=user).delete()
+
+            for role in roles_data:
+                tbl_userrole.objects.create(
+                    user=user,
+                    role=role
+                )
+
+            for screen in screens_data:
+                tbl_userscreen.objects.create(
+                    user=user,
+                    screen=screen
+                )
+
+        return JsonResponse({
+            'msg': 'User role mapping saved successfully'
+        }, status=201)
+
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+@csrf_exempt
+def user_role_mapping_list(request):
+    if request.method == 'GET':
+
+        users_data = []
+
+        users = tbl_user.objects.filter(
+            tbl_userrole__isnull=False
+        ).distinct().order_by('user_name')
+
+        for user in users:
+
+            user_roles = tbl_userrole.objects.filter(
+                user=user
+            ).select_related('role')
+
+            user_screens = tbl_userscreen.objects.filter(
+                user=user
+            ).select_related('screen')
+
+            roles_data = [
+                mapping.role.role_name
+                for mapping in user_roles
+            ]
+
+            screens_data = [
+                mapping.screen.screen_name
+                for mapping in user_screens
+            ]
+
+            users_data.append({
+                'userId': user.id,
+                'userName': user.user_name,
+                'roles': roles_data,
+                'screens': screens_data
+            })
+
+        return JsonResponse({'usersData': users_data})
+
+    return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+
+@csrf_exempt
+def edit_user_role_mapping(request, user_id):
+
+    if request.method == 'GET':
+
+        try:
+            user = tbl_user.objects.get(id=user_id)
+
+        except tbl_user.DoesNotExist:
+            return JsonResponse({
+                'error': 'User not found'
+            }, status=404)
+
+        role_ids = list(
+            tbl_userrole.objects
+            .filter(user=user)
+            .values_list('role_id', flat=True)
+        )
+
+        screen_ids = list(
+            tbl_userscreen.objects
+            .filter(user=user)
+            .values_list('screen_id', flat=True)
+        )
+
+        return JsonResponse({
+            'userId': user.id,
+            'userName': user.user_name,
+            'roleIds': role_ids,
+            'screenIds': screen_ids
+        })
+
+    return JsonResponse({
+        'error': 'Method not allowed'
+    }, status=405)
+
+
+
+@csrf_exempt
+def delete_user_role_mapping(request, user_id):
+
+    if request.method == 'DELETE':
+
+        try:
+            user = tbl_user.objects.get(id=user_id)
+
+        except tbl_user.DoesNotExist:
+            return JsonResponse({
+                'error': 'User not found'
+            }, status=404)
+
+        with transaction.atomic():
+
+            tbl_userrole.objects.filter(user=user).delete()
+
+            tbl_userscreen.objects.filter(user=user).delete()
+
+        return JsonResponse({
+            'msg': 'User role mapping deleted successfully'
+        }, status=200)
 
     return JsonResponse({
         'error': 'Method not allowed'
