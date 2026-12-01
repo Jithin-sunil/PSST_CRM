@@ -1,0 +1,419 @@
+
+/* Main Container */
+.enquiriesContainer {
+    width: 100%;
+    padding: 32px;
+    box-sizing: border-box;
+    background: #f4f7fd;
+    min-height: 100vh;
+}
+
+/* Page Header */
+.enquiriesPageHeader {
+    margin-bottom: 22px;
+}
+
+.enquiriesPageHeader h2 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #172b4d;
+    margin: 0 0 8px;
+}
+
+.enquiriesPageHeader p {
+    font-size: 14px;
+    color: #7185a5;
+    margin: 0;
+}
+
+/* Form Section */
+.enquiriesFormSection {
+    background: #ffffff;
+    border: 1px solid #dce5f5;
+    border-radius: 15px;
+    padding: 26px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 5px rgba(20, 50, 90, 0.03);
+}
+
+.enquiriesRequiredNote {
+    font-size: 13px;
+    color: #7185a5;
+    margin: 0 0 24px;
+}
+
+/* Form Grid */
+.enquiriesFormGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+}
+
+.enquiriesFormGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.enquiriesFormGroup label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #172b4d;
+}
+
+.enquiriesFormGroup input,
+.enquiriesFormGroup select,
+.enquiriesFormGroup textarea {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid #d9e3f3;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    color: #172b4d;
+    background: #ffffff;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.enquiriesFormGroup textarea {
+    height: 60px;
+    padding: 12px;
+    resize: vertical;
+}
+
+.enquiriesFormGroup input:focus,
+.enquiriesFormGroup select:focus,
+.enquiriesFormGroup textarea:focus {
+    border-color: #3159df;
+}
+
+/* Full Width Fields */
+.enquiriesFormGroup.fullWidth {
+    grid-column: span 2;
+}
+
+/* Radio Group */
+.enquiriesRadioGroup {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    border: 1px solid #d9e3f3;
+    border-radius: 9px;
+    min-height: 48px;
+    padding: 0 16px;
+}
+
+.enquiriesRadioGroup label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.enquiriesRadioGroup input {
+    width: 14px;
+    height: 14px;
+    accent-color: #3159df;
+    margin: 0;
+}
+
+/* Form Buttons */
+.enquiriesFormActions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.enquiriesOutlineBtn,
+.enquiriesSaveBtn {
+    width: 130px;
+    height: 48px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.enquiriesOutlineBtn {
+    background: #ffffff;
+    border: 1px solid #d9e3f3;
+    color: #172b4d;
+}
+
+.enquiriesOutlineBtn:hover {
+    background: #f4f7fd;
+}
+
+.enquiriesSaveBtn {
+    background: #3159df;
+    border: 1px solid #3159df;
+    color: #ffffff;
+}
+
+.enquiriesSaveBtn:hover {
+    background: #2448c5;
+}
+
+/* List Card */
+.enquiriesListCard {
+    background: #ffffff;
+    border: 1px solid #dce5f5;
+    border-radius: 15px;
+    padding: 22px;
+    box-shadow: 0 2px 5px rgba(20, 50, 90, 0.03);
+}
+
+/* List Header */
+.enquiriesListHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.enquiriesListTitle {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.enquiriesListTitle h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #172b4d;
+    margin: 0 10px 0 0;
+}
+
+/* Search */
+.enquiriesSearchInput {
+    width: 235px;
+    height: 44px;
+    padding: 0 13px;
+    border: 1px solid #d9e3f3;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.enquiriesSearchInput:focus {
+    border-color: #3159df;
+}
+
+/* Filters */
+.enquiriesFilter {
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #d9e3f3;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #172b4d;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+}
+
+/* Add Button */
+.enquiriesAddBtn {
+    min-width: 98px;
+    height: 42px;
+    padding: 0 16px;
+    background: #3159df;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.enquiriesAddBtn:hover {
+    background: #2448c5;
+}
+
+/* Table */
+.enquiriesTableWrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.enquiriesTable {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1000px;
+}
+
+.enquiriesTable thead {
+    background: #edf2fc;
+}
+
+.enquiriesTable th {
+    padding: 15px 12px;
+    text-align: left;
+    color: #637b9f;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.enquiriesTable td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #e8edf6;
+    font-size: 13px;
+    color: #172b4d;
+    vertical-align: middle;
+}
+
+.enquiriesTable tbody tr:hover {
+    background: #f9fbff;
+}
+
+/* Status */
+.enquiriesStatus {
+    display: inline-block;
+    padding: 5px 11px;
+    background: #fff1cf;
+    color: #a76a00;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Action Buttons */
+.enquiriesActionButtons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.enquiriesEditBtn,
+.enquiriesDeleteBtn,
+.enquiriesConvertBtn,
+.enquiriesFollowBtn {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.enquiriesEditBtn {
+    border: 1px solid #d9e3f3;
+    color: #172b4d;
+}
+
+.enquiriesDeleteBtn {
+    border: 1px solid #ffb8c0;
+    color: #ed2939;
+}
+
+.enquiriesConvertBtn,
+.enquiriesFollowBtn {
+    border: 1px solid #d9e3f3;
+    color: #172b4d;
+}
+
+.enquiriesEditBtn:hover,
+.enquiriesConvertBtn:hover,
+.enquiriesFollowBtn:hover {
+    background: #f1f5ff;
+}
+
+.enquiriesDeleteBtn:hover {
+    background: #fff1f2;
+}
+
+/* Pagination */
+.enquiriesPagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 26px;
+    color: #7185a5;
+    font-size: 13px;
+}
+
+.enquiriesPagination div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.enquiriesPagination button {
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid #d9e3f3;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #172b4d;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.enquiriesPagination button:disabled {
+    color: #a0aabc;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+    .enquiriesListHeader {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .enquiriesListTitle {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .enquiriesContainer {
+        padding: 18px;
+    }
+
+    .enquiriesFormGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .enquiriesFormGroup.fullWidth {
+        grid-column: span 1;
+    }
+
+    .enquiriesRadioGroup {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 14px;
+    }
+
+    .enquiriesFormActions {
+        flex-wrap: wrap;
+    }
+
+    .enquiriesListTitle {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .enquiriesSearchInput,
+    .enquiriesFilter {
+        width: 100%;
+    }
+
+    .enquiriesPagination {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+}

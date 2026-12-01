@@ -1,22 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Enquiries.css';
-import FollowUp from '../FollowUp/FollowUp';
 
 const Enquiries = () => {
     const navigate = useNavigate();
     const [showForm, setShowForm] = useState(false);
     const [educationType, setEducationType] = useState('College');
-    const [followUpEnquiry, setFollowUpEnquiry] = useState(null);
 
-    if (followUpEnquiry) {
-        return (
-            <FollowUp
-                enquiryName={followUpEnquiry}
-                onBack={() => setFollowUpEnquiry(null)}
-            />
-        );
-    }
 
     return (
         <div className="enqPage">
@@ -79,17 +69,17 @@ const Enquiries = () => {
                         <label>Education Type</label>
                         <div className="enqRadioBox">
                             <label className="enqRadioLabel">
-                                <input type="radio" name="educationType" value="College" checked={educationType === 'College'} onChange={(e) => setEducationType(e.target.value)}/>
+                                <input type="radio" name="educationType" value="College" checked={educationType === 'College'} onChange={(e) => setEducationType(e.target.value)} />
                                 College
                             </label>
 
                             <label className="enqRadioLabel">
-                                <input type="radio" name="educationType" value="School" checked={educationType === 'School'} onChange={(e) => setEducationType(e.target.value)}/>
+                                <input type="radio" name="educationType" value="School" checked={educationType === 'School'} onChange={(e) => setEducationType(e.target.value)} />
                                 School
                             </label>
 
                             <label className="enqRadioLabel">
-                                <input type="radio" name="educationType" value="Other" checked={educationType === 'Other'} onChange={(e) => setEducationType(e.target.value)}/>
+                                <input type="radio" name="educationType" value="Other" checked={educationType === 'Other'} onChange={(e) => setEducationType(e.target.value)} />
                                 Other
                             </label>
                         </div>
@@ -169,11 +159,7 @@ const Enquiries = () => {
                 <div className="enqListHeader">
                     <h3>Enquiries List</h3>
 
-                    <input
-                        type="text"
-                        className="enqSearchInput"
-                        placeholder="Search enquiries..."
-                    />
+                    <input type="text" className="enqSearchInput" placeholder="Search enquiries..." />
 
                     <select className="enqFilterSelect" defaultValue="">
                         <option value="">All Category</option>
@@ -223,10 +209,10 @@ const Enquiries = () => {
                                 <button type="button" className="enqDeleteBtn">
                                     Delete
                                 </button>
-                                <button type="button" className="enqActionBtn" onClick={() => navigate('/admissions')}>
+                                <button type="button" className="enqActionBtn" onClick={() => navigate('/admin/admissions')}>
                                     Convert to Admission
                                 </button>
-                                <button type="button" className="enqActionBtn" onClick={() => setFollowUpEnquiry('Nikhil Ravi')}>
+                                <button type="button" className="enqActionBtn" onClick={() => navigate('/admin/followup')}>
                                     Follow Up
                                 </button>
                             </td>
@@ -246,10 +232,10 @@ const Enquiries = () => {
                                 <button type="button" className="enqDeleteBtn">
                                     Delete
                                 </button>
-                                <button type="button" className="enqActionBtn" onClick={() => navigate('/admissions')}>
+                                <button type="button" className="enqActionBtn" onClick={() => navigate('/admin/admissions')}>
                                     Convert to Admission
                                 </button>
-                                <button type="button" className="enqActionBtn" onClick={() => setFollowUpEnquiry('Sana Mohammed')}>
+                                <button type="button" className="enqActionBtn" onClick={() => navigate('/admin/followup')}>
                                     Follow Up
                                 </button>
                             </td>

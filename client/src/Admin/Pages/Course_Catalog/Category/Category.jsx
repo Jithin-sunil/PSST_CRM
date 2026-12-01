@@ -1,15 +1,84 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './category.css';
+import axios from 'axios';
 
 const Category = () => {
     const [showForm, setShowForm] = useState(false);
+    const [category, setCategory] = useState('');
+    const [categoryData, setCategoryData] = useState([]);
+    const [editId, setEditId] = useState(null);
+
+
+    const handleSave = async () => {
+        try {
+            if (!category) {
+                alert('Please Enter a Category');
+                return;
+            }
+            let response;
+            if (editId) {
+                const formData = new FormData();
+                formData.append('CategoryName', category.trim());
+                response = await axios.post(`http://127.0.0.1:8000/categoryupdate/${editId}/`, formData);
+                setEditId(null)
+            } else {
+                const formData = new FormData();
+                formData.append('CategoryName', category.trim());
+                response = await axios.post('http://127.0.0.1:8000/category/', formData);
+            }
+            alert(response.data.msg);
+            setCategory('');
+            fetchCategoryData();
+
+        } catch (error) {
+            console.log(error);
+            alert(error.response?.data?.error || 'Something went wrong');
+        }
+    }
+
+
+    // Fetch Category Data
+
+    const fetchCategoryData = async () => {
+        try {
+            const response = await axios.get('http://127.0.0.1:8000/category/');
+            setCategoryData(response.data.CategoryData);
+        } catch (error) {
+            console.log(error);
+            alert(error.response?.data?.error || 'Something went wrong');
+        }
+    }
+
+    // Delete Category Data
+    const handleDelete = async (id) => {
+        try {
+            const response = await axios.delete(`http://127.0.0.1:8000/categorydelete/${id}/`);
+            alert(response.data.msg);
+            fetchCategoryData();
+        } catch (error) {
+            console.log(error);
+            alert(error.response?.data?.error || 'Something went wrong');
+        }
+    }
+
+
+    // Edit Category Data
+    const handleEdit = (category) => {
+        setCategory(category.category_name);
+        setShowForm(true);
+        setEditId(category.id);
+    }
+
+    useEffect(() => {
+        fetchCategoryData();
+    }, []);
 
     return (
         <div className="categoryPage">
             {/* Header Section */}
             <div className="categoryHeader">
                 <div>
-                    <h2>category</h2>
+                    <h2>Category</h2>
                     <p>Manage records and associated workflows.</p>
                 </div>
 
@@ -23,15 +92,19 @@ const Category = () => {
                 <div className="categoryFormCard">
                     <p className="categoryRequiredNote">Fields marked * are required.</p>
 
-                    <label>category Name *</label>
-                    <input type="text" placeholder="category Name" />
+                    <label>Category Name *</label>
+                    <input type="text" placeholder="Category Name" value={category} onChange={(e) => setCategory(e.target.value)} />
 
                     <div className="categoryFormActions">
-                        <button className="categoryOutlineBtn">Reset</button>
+                        <button className="categoryOutlineBtn" onClick={() => setCategory('')}>
+                            Reset
+                        </button>
                         <button className="categoryOutlineBtn" onClick={() => setShowForm(false)}>
                             Cancel
                         </button>
-                        <button className="categorySaveBtn">Save</button>
+                        <button className="categorySaveBtn" onClick={handleSave}>
+                            Save
+                        </button>
                     </div>
                 </div>
             )}
@@ -57,27 +130,27 @@ const Category = () => {
                     </thead>
 
                     <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>React</td>
-                            <td>
-                                <button className="categoryEditBtn">Edit</button>
-                                <button className="categoryDeleteBtn">Delete</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>Python</td>
-                            <td>
-                                <button className="categoryEditBtn">Edit</button>
-                                <button className="categoryDeleteBtn">Delete</button>
-                            </td>
-                        </tr>
+                        {categoryData.map((category, index) => (
+                            <tr key={index}>
+                                <td>{index + 1}</td>
+                                <td>{category.category_name}</td>
+                                <td>
+                                    <button className="categoryEditBtn" onClick={() => handleEdit(category)}>
+                                        Edit
+                                    </button>
+                                    <button className="categoryDeleteBtn" onClick={() => handleDelete(category.id)}>
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
                     </tbody>
                 </table>
             </div>
         </div>
     );
 };
+
+
 
 export default Category;

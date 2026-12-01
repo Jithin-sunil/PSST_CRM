@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import './AcademicYear.css';
 
@@ -6,33 +6,85 @@ const AcademicYear = () => {
     const [showForm, setShowForm] = useState(false);
     const [fromDate, setFromDate] = useState('');
     const [toDate, setToDate] = useState('');
-
+    const [academicYearData, setAcademicYearData] = useState([])
+    const [editId, setEditId] = useState(null)
 
     const resetForm = () => {
-    setFromDate('');
-    setToDate('');
+        setFromDate('');
+        setToDate('');
     };
 
+    // Insert and Update Academic Year
     const handleSave = async () => {
-    try {
-        const formData = new FormData();
+        try {
+            if (!fromDate || !toDate) {
+                alert('Please fill in all required fields');
+                return;
+            }
 
-        formData.append('fromDate', fromDate);
-        formData.append('toDate', toDate);
+            let response;
+            if (editId) {
+                const formData = new FormData();
+                formData.append('fromDate', fromDate);
+                formData.append('toDate', toDate);
+                response = await axios.post(`http://127.0.0.1:8000/academic-yearupdate/${editId}/`, formData);
+                setEditId(null)
+            } else {
+                const formData = new FormData();
+                formData.append('fromDate', fromDate);
+                formData.append('toDate', toDate);
+                response = await axios.post('http://127.0.0.1:8000/academic-year/', formData);
+            }
+            alert(response.data.msg)
+            resetForm();
+            fetchAcademicYearData()
+        } catch (error) {
+            console.log(error);
+            alert(error.response?.data?.error || 'Something went wrong');
+        }
+    };
 
-        const response = await axios.post('http://127.0.0.1:8000/academic_year/',formData);
 
-        console.log(response.data.msg);
+    // Fetch Academic Year Data
+    const fetchAcademicYearData = async () => {
+        try {
+            const response = await axios.get('http://127.0.0.1:8000/academic-year/')
+            console.log(response.data.academicyearData);
 
-        resetForm();
-        setShowForm(false);
-        getAcademicYear();
+            setAcademicYearData(response.data.academicyearData)
+        } catch (error) {
+            console.log(error);
+            alert(error.response?.data?.error)
 
-    } catch (error) {
-        console.log(error);
-        alert(error.response?.data?.error || 'Something went wrong');
+        }
     }
-};
+
+    // Delete Academic Year
+    const handleDelete = async (id) => {
+        try {
+            const response = await axios.delete(`http://127.0.0.1:8000/academic-yeardelete/${id}/`)
+            alert(response.data.msg)
+            fetchAcademicYearData()
+        } catch (error) {
+            console.log(error);
+            alert(error.response?.data?.error)
+        }
+    }
+
+    // Edit Academic Year
+
+    const handleEdit = (data) => {
+        setEditId(data.id)
+        setFromDate(data.academicyear_startdate)
+        setToDate(data.academicyear_enddate)
+        setShowForm(true)
+    }
+
+
+    // Initial Load
+    useEffect(() => {
+        fetchAcademicYearData()
+    }, [])
 
     return (
         <div className="ayPage">
@@ -56,12 +108,12 @@ const AcademicYear = () => {
                     <div className="ayFormGrid">
                         <div className="ayFormGroup">
                             <label>From Date *</label>
-                            <input type="date" />
+                            <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
                         </div>
 
                         <div className="ayFormGroup">
                             <label>To Date *</label>
-                            <input type="date" />
+                            <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
                         </div>
                     </div>
 
@@ -79,7 +131,7 @@ const AcademicYear = () => {
             <div className="ayListCard">
                 <div className="ayListHeader">
                     <h3>Academic Year List</h3>
-                    <input type="text" className="aySearchInput" placeholder="Search academic year..."/>
+                    <input type="text" className="aySearchInput" placeholder="Search academic year..." />
                 </div>
 
                 <table className="ayTable">
@@ -94,26 +146,18 @@ const AcademicYear = () => {
                     </thead>
 
                     <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>2026–2027</td>
-                            <td>01 Jun 2026</td>
-                            <td>31 May 2027</td>
-                            <td>
-                                <button className="ayEditBtn">Edit</button>
-                                <button className="ayDeleteBtn">Delete</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>2025–2026</td>
-                            <td>01 Jun 2025</td>
-                            <td>31 May 2026</td>
-                            <td>
-                                <button className="ayEditBtn">Edit</button>
-                                <button className="ayDeleteBtn">Delete</button>
-                            </td>
-                        </tr>
+                        {academicYearData.map((data, index) => (
+                            <tr key={data.id}>
+                                <td>{index + 1}</td>
+                                <td>{data.academicyear_name}</td>
+                                <td>{data.academicyear_startdate}</td>
+                                <td>{data.academicyear_enddate}</td>
+                                <td>
+                                    <button className="ayEditBtn" onClick={() => handleEdit(data)}>Edit</button>
+                                    <button className="ayDeleteBtn" onClick={() => handleDelete(data.id)}>Delete</button>
+                                </td>
+                            </tr>
+                        ))}
                     </tbody>
                 </table>
             </div>

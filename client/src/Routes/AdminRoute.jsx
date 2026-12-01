@@ -27,6 +27,7 @@ const AdminRoute = () => {
     return (
         <div>
             <Routes>
+                {/* Dashboard */}
                 <Route path="dashboard" element={<Dashboard />} />
 z
                 {/* access & staff*/}
@@ -43,7 +44,7 @@ z
                 <Route path="technology" element={<Technology />} />
                 <Route path="fees" element={<Fees />} />
                 
-                {/* access & staff */}
+                {/* Access & Staff */}
                 <Route path="users" element={<Users />} />
                 <Route path="roles" element={<Roles />} />
                 <Route path="rolemapping" element={<RoleMapping/>} />

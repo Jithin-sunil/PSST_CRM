@@ -1,8 +1,88 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './Universities.css';
+import axios from 'axios';
 
 const Universities = () => {
     const [showForm, setShowForm] = useState(false);
+    const [university, setUniversity] = useState("")
+    const [universityData, setUniversityData] = useState([])
+    const [editId, setEditId] = useState(null)
+
+
+    const resetForm = () => {
+        setUniversity('');
+    };
+
+
+    // Insert and Update University
+    const handleSave = async () => {
+        try {
+            if (!university) {
+                alert('Please enter a university name');
+                return;
+            }
+            let response;
+            if (editId) {
+                const formData = new FormData();
+                formData.append('universityName', university.trim());
+                response = await axios.post(`http://127.0.0.1:8000/universityupdate/${editId}/`, formData);
+                setEditId(null)
+            } else {
+                const formData = new FormData();
+                formData.append('universityName', university.trim());
+                response = await axios.post('http://127.0.0.1:8000/university/', formData);
+
+            }
+            alert(response.data.msg)
+            resetForm();
+            fetchUniversityData()
+
+        } catch (error) {
+            console.log(error);
+            alert(error.response?.data?.error)
+
+        }
+    }
+
+    // Fetch University Data
+    const fetchUniversityData = async () => {
+        try {
+            const response = await axios.get('http://127.0.0.1:8000/university/')
+            console.log(response.data.universityData);
+
+            setUniversityData(response.data.universityData)
+
+        } catch (error) {
+            console.log(error);
+            alert(error.response?.data?.error)
+
+        }
+    }
+
+    // Delete University
+    const handleDelete = async (id) => {
+        try {
+            const response = await axios.delete(`http://127.0.0.1:8000/universitydelete/${id}/`)
+            alert(response.data.msg)
+            fetchUniversityData()
+        } catch (error) {
+            console.log(error);
+            alert(error.response?.data?.error)
+        }
+    }
+
+
+    // Edit University
+    const handleEdit = (data) => {
+        setEditId(data.id)
+        setUniversity(data.university_name)
+        setShowForm(true)
+    }
+
+
+    useEffect(() => {
+        fetchUniversityData()
+    }, [])
 
     return (
         <div className="uniPage">
@@ -24,20 +104,16 @@ const Universities = () => {
                     <p className="uniRequiredNote">Fields marked * are required.</p>
 
                     <label>University Name *</label>
-                    <input type="text" placeholder="University Name" />
+                    <input type="text" placeholder="University Name" value={university} onChange={(e) => setUniversity(e.target.value)} />
 
                     <div className="uniFormActions">
-                        <button type="button" className="uniOutlineBtn">
+                        <button type="button" className="uniOutlineBtn" onClick={resetForm}>
                             Reset
                         </button>
-                        <button
-                            type="button"
-                            className="uniOutlineBtn"
-                            onClick={() => setShowForm(false)}
-                        >
+                        <button type="button" className="uniOutlineBtn" onClick={() => setShowForm(false)}>
                             Cancel
                         </button>
-                        <button type="button" className="uniSaveBtn">
+                        <button type="button" className="uniSaveBtn" onClick={handleSave}>
                             Save
                         </button>
                     </div>
@@ -61,42 +137,20 @@ const Universities = () => {
                     </thead>
 
                     <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>Kerala University</td>
-                            <td>
-                                <button type="button" className="uniEditBtn">
-                                    Edit
-                                </button>
-                                <button type="button" className="uniDeleteBtn">
-                                    Delete
-                                </button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>APJ Abdul Kalam Technological University</td>
-                            <td>
-                                <button type="button" className="uniEditBtn">
-                                    Edit
-                                </button>
-                                <button type="button" className="uniDeleteBtn">
-                                    Delete
-                                </button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>3</td>
-                            <td>Mahatma Gandhi University</td>
-                            <td>
-                                <button type="button" className="uniEditBtn">
-                                    Edit
-                                </button>
-                                <button type="button" className="uniDeleteBtn">
-                                    Delete
-                                </button>
-                            </td>
-                        </tr>
+                        {universityData.map((data, index) => (
+                            <tr key={data.id}>
+                                <td>{index + 1}</td>
+                                <td>{data.university_name}</td>
+                                <td>
+                                    <button type="button" className="uniEditBtn" onClick={() => handleEdit(data)}>
+                                        Edit
+                                    </button>
+                                    <button type="button" className="uniDeleteBtn" onClick={() => handleDelete(data.id)}>
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
                     </tbody>
                 </table>
             </div>
