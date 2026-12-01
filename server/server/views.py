@@ -4,10 +4,177 @@ from django.views.decorators.csrf import csrf_exempt
 import uuid
 from django.db import transaction
 import json
+from django.db.models import Count, Q
+from django.utils import timezone
+from datetime import date
+
+@csrf_exempt
 
 @csrf_exempt
 def home(request):
-    return JsonResponse({'msg':"Welcome to HomePage"})
+
+    if request.method != 'GET':
+        return JsonResponse({'error': 'GET method only allowed'}, status=405)
+
+    today = timezone.localdate()
+
+    # --------------------------------
+    # 1. DASHBOARD SUMMARY CARDS
+    # --------------------------------
+
+    total_enquiries = tbl_enquiry.objects.count()
+
+    total_admissions = tbl_admission.objects.count()
+
+    # Students are stored as admission records
+    total_students = tbl_admission.objects.count()
+
+    # Active batches
+    active_batches = tbl_batch.objects.filter(
+        batch_status__iexact='active'
+    ).count()
+
+    # Pending follow-ups
+    pending_followups = tbl_enquiryfollowup.objects.filter(
+        enquiryfollowup_status__iexact='pending'
+    ).count()
+
+    # Faculty assigned through faculty assignment
+    total_faculty = tbl_facultyassignment.objects.values(
+        'user_id'
+    ).distinct().count()
+
+    total_projects = tbl_project.objects.count()
+
+    completed_projects = tbl_project.objects.filter(
+        project_status__iexact='completed'
+    ).count()
+
+    # --------------------------------
+    # 2. MONTHLY ENQUIRY & ADMISSION
+    # --------------------------------
+
+    monthly_data = []
+
+    for i in range(6, -1, -1):
+
+        month = today.month - i
+        year = today.year
+
+        while month <= 0:
+            month += 12
+            year -= 1
+
+        enquiry_count = tbl_enquiry.objects.filter(
+            enquiry_date__year=year,
+            enquiry_date__month=month
+        ).count()
+
+        admission_count = tbl_admission.objects.filter(
+            admission_date__year=year,
+            admission_date__month=month
+        ).count()
+
+        month_name = date(year, month, 1).strftime('%b')
+
+        monthly_data.append({
+            'month': month_name,
+            'enquiries': enquiry_count,
+            'admissions': admission_count
+        })
+
+    # --------------------------------
+    # 3. PROJECT STATUS
+    # --------------------------------
+
+    accepted_projects = tbl_project.objects.filter(
+        project_status__iexact='accepted'
+    ).count()
+
+    pending_projects = tbl_project.objects.filter(
+        project_status__iexact='pending'
+    ).count()
+
+    rejected_projects = tbl_project.objects.filter(
+        project_status__iexact='rejected'
+    ).count()
+
+    project_status = {
+        'accepted': accepted_projects,
+        'pending': pending_projects,
+        'rejected': rejected_projects
+    }
+
+    # --------------------------------
+    # 4. RECENT ENQUIRIES
+    # --------------------------------
+
+    recent_enquiries = []
+
+    enquiries = tbl_enquiry.objects.order_by(
+        '-enquiry_date'
+    )[:5]
+
+    for enquiry in enquiries:
+
+        recent_enquiries.append({
+            'enquiry_id': enquiry.enquiry_id,
+            'name': enquiry.enquiry_studentname,
+            'category': str(
+                getattr(enquiry, 'category', '')
+            ),
+            'status': enquiry.enquiry_status
+        })
+
+    # --------------------------------
+    # 5. RECENT ADMISSIONS
+    # --------------------------------
+
+    recent_admissions = []
+
+    admissions = tbl_admission.objects.select_related(
+        'batch'
+    ).order_by('-admission_date')[:5]
+
+    for admission in admissions:
+
+        recent_admissions.append({
+            'admission_id': admission.admission_id,
+            'name': admission.admission_studentname,
+            'batch_id': admission.batch.batch_code if admission.batch else None,
+            'admission_date': (
+                admission.admission_date.strftime('%d %b %Y')
+                if admission.admission_date else None
+            )
+        })
+
+    # --------------------------------
+    # 6. FINAL DASHBOARD RESPONSE
+    # --------------------------------
+
+    return JsonResponse({
+
+        'summary': {
+            'total_enquiries': total_enquiries,
+            'total_admissions': total_admissions,
+            'total_students': total_students,
+            'active_batches': active_batches,
+            'pending_followups': pending_followups,
+            'total_faculty': total_faculty,
+            'total_projects': total_projects,
+            'completed_projects': completed_projects
+        },
+
+        'monthly_overview': monthly_data,
+
+        'project_status': project_status,
+
+        'recent_enquiries': recent_enquiries,
+
+        'recent_admissions': recent_admissions
+
+    })
+
 
 @csrf_exempt
 def academic_year(request):
