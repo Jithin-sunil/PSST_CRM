@@ -8,7 +8,6 @@ from django.db.models import Count, Q
 from django.utils import timezone
 from datetime import date
 
-@csrf_exempt
 
 @csrf_exempt
 def home(request):
@@ -26,22 +25,20 @@ def home(request):
 
     total_admissions = tbl_admission.objects.count()
 
-    # Students are stored as admission records
     total_students = tbl_admission.objects.count()
 
-    # Active batches
     active_batches = tbl_batch.objects.filter(
         batch_status__iexact='active'
     ).count()
 
-    # Pending follow-ups
+    # Status 0 represents pending
     pending_followups = tbl_enquiryfollowup.objects.filter(
-        enquiryfollowup_status__iexact='pending'
+        enquiryfollowup_status=0
     ).count()
 
-    # Faculty assigned through faculty assignment
+    # Count distinct users assigned as faculty
     total_faculty = tbl_facultyassignment.objects.values(
-        'user_id'
+        'user'
     ).distinct().count()
 
     total_projects = tbl_project.objects.count()
@@ -111,18 +108,16 @@ def home(request):
 
     recent_enquiries = []
 
-    enquiries = tbl_enquiry.objects.order_by(
-        '-enquiry_date'
-    )[:5]
+    enquiries = tbl_enquiry.objects.select_related(
+        'category'
+    ).order_by('-enquiry_date', '-id')[:5]
 
     for enquiry in enquiries:
 
         recent_enquiries.append({
-            'enquiry_id': enquiry.enquiry_id,
+            'enquiry_id': enquiry.id,
             'name': enquiry.enquiry_studentname,
-            'category': str(
-                getattr(enquiry, 'category', '')
-            ),
+            'category': enquiry.category.category_name,
             'status': enquiry.enquiry_status
         })
 
@@ -134,18 +129,15 @@ def home(request):
 
     admissions = tbl_admission.objects.select_related(
         'batch'
-    ).order_by('-admission_date')[:5]
+    ).order_by('-admission_date', '-id')[:5]
 
     for admission in admissions:
 
         recent_admissions.append({
-            'admission_id': admission.admission_id,
+            'admission_id': admission.id,
             'name': admission.admission_studentname,
-            'batch_id': admission.batch.batch_code if admission.batch else None,
-            'admission_date': (
-                admission.admission_date.strftime('%d %b %Y')
-                if admission.admission_date else None
-            )
+            'batch_id': admission.batch.batch_code,
+            'admission_date': admission.admission_date.strftime('%d %b %Y')
         })
 
     # --------------------------------
@@ -174,6 +166,7 @@ def home(request):
         'recent_admissions': recent_admissions
 
     })
+
 
 
 @csrf_exempt
