@@ -12,6 +12,8 @@ const FinancialYear = () => {
     console.log(financialyearData);
     
 
+    
+
     const resetForm = () => {
         setFromDate('');
         setToDate('');
@@ -59,9 +61,7 @@ const FinancialYear = () => {
     // Delete Financial Year
     const handleDelete = async (id) => {
         try {
-            const response = await axios.delete(
-                `http://127.0.0.1:8000/financial-yeardelete/${id}/`
-            );
+            const response = await axios.delete(`http://127.0.0.1:8000/financial-yeardelete/${id}/`);
             alert(response.data.msg);
             fetchData();
 
@@ -123,7 +123,7 @@ const FinancialYear = () => {
                             Reset
                         </button>
 
-                        <button type="button" className="fyOutlineBtn" onClick={() => {resetForm();setShowForm(false);}}>
+                        <button type="button" className="fyOutlineBtn" onClick={() => {resetForm();setShowForm(false);setEditId(null);}}>
                             Cancel
                         </button>
 
