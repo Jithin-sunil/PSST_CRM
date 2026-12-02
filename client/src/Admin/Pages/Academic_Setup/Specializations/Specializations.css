@@ -1,3 +1,4 @@
+
 .specPage {
     padding: 30px;
     background-color: #f4f7fc;
@@ -11,7 +12,7 @@
     padding: 0;
 }
 
-/* Header: Title on left, Add button on right */
+/* Header */
 .specHeader {
     display: flex;
     justify-content: space-between;
@@ -57,11 +58,10 @@
     margin-bottom: 18px;
 }
 
-/* 2-Column Form Layout */
-.specFormGrid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
+.specFormGroup {
+    display: flex;
+    flex-direction: column;
+    width: 45%;
 }
 
 .specFormGroup label {
@@ -81,12 +81,26 @@
     font-size: 14px;
     background-color: white;
     color: #1e293b;
+    outline: none;
 }
 
+.specFormGroup input:focus,
+.specFormGroup select:focus {
+    border-color: #2557d6;
+}
+
+.specFormGrid {
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+}
+
+/* Form Buttons */
 .specFormActions {
     display: flex;
     gap: 12px;
     margin-top: 24px;
+    justify-content: flex-end;
 }
 
 .specOutlineBtn {
@@ -120,15 +134,14 @@
 .specListHeader {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
+    gap: 16px;
     margin-bottom: 20px;
 }
 
 .specListHeader h3 {
     color: #1e293b;
     font-size: 18px;
-    margin-right: 4px;
+    margin-right: auto;
 }
 
 .specSearchInput {
@@ -176,7 +189,17 @@
     background-color: #f8faff;
 }
 
+.specNoData {
+    text-align: center !important;
+    color: #64748b;
+}
+
 /* Action Buttons */
+.specActionButtons {
+    display: flex;
+    gap: 8px;
+}
+
 .specEditBtn {
     background-color: white;
     color: #1e293b;
@@ -185,7 +208,6 @@
     padding: 6px 14px;
     border-radius: 6px;
     cursor: pointer;
-    margin-right: 8px;
 }
 
 .specDeleteBtn {
@@ -196,4 +218,31 @@
     padding: 6px 14px;
     border-radius: 6px;
     cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .specFormGrid {
+        flex-direction: column;
+    }
+
+    .specFormGroup {
+        width: 100%;
+    }
+
+    .specListHeader {
+        flex-wrap: wrap;
+    }
+
+    .specListHeader h3 {
+        width: 100%;
+    }
+
+    .specTable {
+        min-width: 600px;
+    }
+
+    .specListCard {
+        overflow-x: auto;
+    }
 }

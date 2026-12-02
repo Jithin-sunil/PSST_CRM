@@ -1,8 +1,102 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './Programmes.css';
+import axios from 'axios';
 
 const Programmes = () => {
     const [showForm, setShowForm] = useState(false);
+    const[programme,setProgramme] = useState('')
+    const[programmeDataList,setProgrammeDataList]=useState([])
+    const [editID,setEditID]=useState('')
+
+
+    const handleSave = async()=>{
+
+            const formData = new FormData()
+            formData.append("ProgrammeName",programme)
+            
+            if(editID){
+                try {
+                    const response=await axios.post(`http://127.0.0.1:8000/programmeupdate/${editID}/`,formData)
+                    alert(response.data.msg);
+                    setEditID(null)
+                    fetchData()
+                    
+                } 
+                catch (error) {
+                    console.log(error);
+                    
+                }
+            }
+
+            else{
+
+                try {
+
+                const response=await axios.post("http://127.0.0.1:8000/programme/",formData)
+                alert(response.data.msg)
+                fetchData()
+                    
+                } 
+                catch (error) 
+                {
+                    console.log(error);
+                }
+            }
+    }
+
+            
+
+
+    const fetchData=async()=>{
+        try {
+            const response=await axios.get("http://127.0.0.1:8000/programme/")
+            console.log(response.data);
+            setProgrammeDataList(response.data.ProgramData)
+        } 
+        catch (error) {
+            
+            console.log(error);
+        }
+    }
+
+    useEffect(()=>{
+        fetchData()},[])
+
+
+    const handleEdit=async(data)=>{
+        try {
+            console.log(data);
+            
+            setEditID(data.id)
+            setProgramme(data.program_name)
+            setShowForm(true)
+        } 
+        catch (error) {
+            console.log(error);
+            
+        }
+    }
+
+
+    const handleReset=async()=>{
+
+        setProgramme('')
+    }
+
+    const handleDelete=async(id)=>{
+        try {
+            console.log(id);
+            const response=await axios.delete(`http://127.0.0.1:8000/programmedelete/${id}/`)
+            
+            alert(response.data.msg);
+            fetchData()
+            
+        } catch (error) {
+            console.log(error);
+            
+            
+        }
+    }
 
     return (
         <div className="progPage">
@@ -24,16 +118,16 @@ const Programmes = () => {
                     <p className="progRequiredNote">Fields marked * are required.</p>
 
                     <label>Programme Name *</label>
-                    <input type="text" placeholder="Programme Name" />
+                    <input type="text" placeholder="Programme Name" value={programme} onChange={(e)=>setProgramme(e.target.value)}/>
 
                     <div className="progFormActions">
-                        <button type="button" className="progOutlineBtn">
+                        <button type="button" className="progOutlineBtn" onClick={handleReset}>
                             Reset
                         </button>
                         <button type="button" className="progOutlineBtn" onClick={() => setShowForm(false)}>
                             Cancel
                         </button>
-                        <button type="button" className="progSaveBtn">
+                        <button type="button" className="progSaveBtn" onClick={handleSave}>
                             Save
                         </button>
                     </div>
@@ -57,42 +151,14 @@ const Programmes = () => {
                     </thead>
 
                     <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>B.Tech</td>
-                            <td>
-                                <button type="button" className="progEditBtn">
-                                    Edit
-                                </button>
-                                <button type="button" className="progDeleteBtn">
-                                    Delete
-                                </button>
-                            </td>
+                        {programmeDataList.map((data,index)=>
+                        <tr key={data.id}>
+                            <td>{index+1}</td>
+                            <td>{data.program_name}</td>
+                            <td colSpan={2} className='progEditBtn'><button onClick={()=>handleEdit(data)}>Edit</button>
+                            <button style={{marginLeft:'10px' }}className='progDeleteBtn' onClick={()=>handleDelete(data.id)}>Delete</button></td>
                         </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>B.Sc</td>
-                            <td>
-                                <button type="button" className="progEditBtn">
-                                    Edit
-                                </button>
-                                <button type="button" className="progDeleteBtn">
-                                    Delete
-                                </button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>3</td>
-                            <td>BCA</td>
-                            <td>
-                                <button type="button" className="progEditBtn">
-                                    Edit
-                                </button>
-                                <button type="button" className="progDeleteBtn">
-                                    Delete
-                                </button>
-                            </td>
-                        </tr>
+                        )}     
                     </tbody>
                 </table>
             </div>

@@ -1,12 +1,104 @@
-import React, { useState } from 'react';
+
+import React, { useState, useEffect } from 'react';
 import './Specializations.css';
+import axios from 'axios';
 
 const Specializations = () => {
     const [showForm, setShowForm] = useState(false);
 
+    const [specialization, setSpecialization] = useState('');
+    const [programme, setProgramme] = useState('');
+    const [editID, setEditID] = useState('')
+    const [programmeDataList, setProgrammeDataList] = useState([]);
+    const [specializationList, setSpecializationList] = useState([])
+
+    const fetchProgrammeData = async () => {
+        try {
+            const response = await axios.get("http://127.0.0.1:8000/programme/");
+            console.log(response.data);
+            setProgrammeDataList(response.data.ProgramData);
+        }
+        catch (error) {
+            console.log(error);
+        }
+    };
+
+
+    const fetchSpecializationData = async () => {
+        try {
+            const response = await axios.get("http://127.0.0.1:8000/specialization/");
+            console.log(response.data);
+            setSpecializationList(response.data.SpecializationData);
+        }
+        catch (error) {
+            console.log(error);
+        }
+    };
+
+
+    const handleReset = () => {
+        setProgramme('');
+        setSpecialization('');
+    };
+
+
+
+    const handleSave = async () => {
+
+        if (!programme || !specialization.trim()) {
+            alert("Please fill all fields");
+            return;
+        }
+
+        const formData = new FormData();
+
+        formData.append('SelectProgram', programme);
+        formData.append('SpecializationName', specialization);
+
+        console.log("Selected Programme ID:", programme);
+
+        try {
+
+            if (editID) {
+
+                // Update specialization
+                const response = await axios.post(`http://127.0.0.1:8000/specializationupdate/${editID}/`, formData);
+
+                alert(response.data.msg);
+                fetchSpecializationData()
+
+            } else {
+
+                // Insert specialization
+                const response = await axios.post("http://127.0.0.1:8000/specialization/", formData);
+                alert(response.data.msg);
+                fetchSpecializationData()
+            }
+
+            // Clear fields
+            setProgramme('');
+            setSpecialization('');
+            setEditID(null);
+            setShowForm(false);
+
+            // Refresh listing
+            fetchProgrammeData();
+
+        } catch (error) {
+
+            console.log(error);
+            console.log(error.response?.data);
+        }
+    }
+
+    useEffect(() => {
+        fetchProgrammeData();
+        fetchSpecializationData();
+    }, []);
+
     return (
         <div className="specPage">
-            {/* Header Section with Add Button on Same Level */}
+
             <div className="specHeader">
                 <div>
                     <h2>Specializations</h2>
@@ -16,50 +108,60 @@ const Specializations = () => {
                 <button
                     type="button"
                     className="specAddBtn"
-                    onClick={() => setShowForm(true)}
-                >
+                    onClick={() => { handleReset(); setShowForm(true); }}>
                     + Add New
                 </button>
             </div>
 
-            {/* Form Section */}
             {showForm && (
                 <div className="specFormCard">
-                    <p className="specRequiredNote">Fields marked * are required.</p>
+                    <p className="specRequiredNote">
+                        Fields marked * are required.
+                    </p>
 
                     <div className="specFormGrid">
+
                         <div className="specFormGroup">
-                            <label>Programme</label>
-                            <select defaultValue="">
+                            <label>Programme *</label>
+
+                            <select value={programme} onChange={(e) => setProgramme(e.target.value)}>
                                 <option value="">Choose Programme</option>
-                                <option value="B.Tech">B.Tech</option>
-                                <option value="B.Sc">B.Sc</option>
-                                <option value="BCA">BCA</option>
+                                {programmeDataList.map((data) => (
+                                    <option key={data.id} value={data.id}>
+                                        {data.program_name}
+                                    </option>
+                                ))}
                             </select>
                         </div>
 
                         <div className="specFormGroup">
                             <label>Specialization Name *</label>
-                            <input type="text" placeholder="Specialization Name" />
+
+                            <input type="text" placeholder="Specialization Name" value={specialization} onChange={(e) => setSpecialization(e.target.value)} />
                         </div>
+
                     </div>
 
                     <div className="specFormActions">
-                        <button type="button" className="specOutlineBtn">
+
+                        <button type="button" className="specOutlineBtn" onClick={handleReset}>
                             Reset
                         </button>
-                        <button type="button" className="specOutlineBtn" onClick={() => setShowForm(false)} >
+
+                        <button type="button" className="specOutlineBtn" onClick={() => { setShowForm(false); handleReset(); }}>
                             Cancel
                         </button>
-                        <button type="button" className="specSaveBtn">
+
+                        <button type="button" className="specSaveBtn" onClick={handleSave} >
                             Save
                         </button>
+
                     </div>
                 </div>
             )}
 
-            {/* Listing Card Section */}
             <div className="specListCard">
+
                 <div className="specListHeader">
                     <h3>Specializations List</h3>
 
@@ -67,9 +169,12 @@ const Specializations = () => {
 
                     <select className="specFilterSelect" defaultValue="">
                         <option value="">All Programme</option>
-                        <option value="B.Tech">B.Tech</option>
-                        <option value="B.Sc">B.Sc</option>
-                        <option value="BCA">BCA</option>
+
+                        {programmeDataList.map((data) => (
+                            <option key={data.id} value={data.id}>
+                                {data.program_name}
+                            </option>
+                        ))}
                     </select>
                 </div>
 
@@ -84,34 +189,32 @@ const Specializations = () => {
                     </thead>
 
                     <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>B.Tech</td>
-                            <td>Computer Science</td>
-                            <td>
-                                <button type="button" className="specEditBtn">
-                                    Edit
-                                </button>
-                                <button type="button" className="specDeleteBtn">
-                                    Delete
-                                </button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>B.Sc</td>
-                            <td>Information Technology</td>
-                            <td>
-                                <button type="button" className="specEditBtn">
-                                    Edit
-                                </button>
-                                <button type="button" className="specDeleteBtn">
-                                    Delete
-                                </button>
-                            </td>
-                        </tr>
+                        {specializationList.map((data, index) => (
+                            
+                            <tr key={data.id}>
+                                <td>{index + 1}</td>
+
+                                <td>{data.program__program_name}</td>
+
+                                <td>{data.specialization_name}</td>
+
+                                <td>
+                                    <div className="specActionButtons">
+                                        <button type="button" className="specEditBtn" onClick={() => handleEdit(data)}>
+                                            Edit
+                                        </button>
+
+                                        <button type="button" className="specDeleteBtn" onClick={() => handleDelete(data.id)}>
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+
                     </tbody>
                 </table>
+
             </div>
         </div>
     );
