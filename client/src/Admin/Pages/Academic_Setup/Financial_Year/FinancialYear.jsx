@@ -9,7 +9,42 @@ const FinancialYear = () => {
     const [toDate, setToDate] = useState('');
     const [financialyearData, setFinancialyearData] = useState([]);
     const [editId, setEditId] = useState(null);
+    console.log(financialyearData);
+    
 
+    const resetForm = () => {
+        setFromDate('');
+        setToDate('');
+    };
+
+
+    // Insert and Update Financial Year
+    const handleSave = async () => {
+        try {
+            const formData = new FormData();
+            formData.append('fromDate', fromDate);
+            formData.append('toDate', toDate);
+
+            let response;
+
+            if (editId) {
+                response = await axios.post(`http://127.0.0.1:8000/financial-yearupdate/${editId}/`,formData);
+                setEditId(null);
+            } else {
+                response = await axios.post('http://127.0.0.1:8000/financial-year/',formData);
+            }
+
+            alert(response.data.msg);
+            resetForm();
+            fetchData();
+
+        } catch (error) {
+            console.log(error);
+        }
+    };
+
+
+    // Fetch Financial Year Data
     const fetchData = async () => {
         try {
             const response = await axios.get('http://127.0.0.1:8000/financial-year/');
@@ -20,54 +55,15 @@ const FinancialYear = () => {
         }
     };
 
-    const handleSave = async () => {
-        console.log("Save button clicked");
-        console.log("Edit ID:", editId);
-        const formData = new FormData();
 
-        formData.append('fromDate', fromDate);
-        formData.append('toDate', toDate);
-
-        if (editId) {
-            try {
-                // UPDATE existing financial year
-                const response = await axios.post(
-                    `http://127.0.0.1:8000/financial-yearupdate/${editId}/`,
-                    formData
-                );
-
-                console.log(response.data);
-                alert(response.data.msg)
-                setEditId(null);
-                fetchData()
-                
-
-            } catch (error) {
-                console.log(error);
-            }
-        }
-        else {
-            try {
-                const response = await axios.post('http://127.0.0.1:8000/financial-year/',formData);
-                alert(response.data.msg);
-                fetchData();
-
-            } catch (error) {
-                console.log(error);
-            }
-        }
-    };
-
-    useEffect(() => {
-        fetchData();
-    }, []);
-
-    const handleEdit = async (data) => {
+    // Delete Financial Year
+    const handleDelete = async (id) => {
         try {
-            setEditId(data.id);
-            setFromDate(data.financialyear_startdate);
-            setToDate(data.financialyear_enddate);
-            setShowForm(true);
+            const response = await axios.delete(
+                `http://127.0.0.1:8000/financial-yeardelete/${id}/`
+            );
+            alert(response.data.msg);
+            fetchData();
 
         } catch (error) {
             console.log(error);
@@ -75,40 +71,35 @@ const FinancialYear = () => {
     };
 
 
-    const handleDelete= async(id)=>{
-        try {
-            const response=await axios.delete(`http://127.0.0.1:8000/financial-yeardelete/${id}/`)
-            alert(response.data.msg)
-            fetchData()
-        } 
-        catch (error) {
-            console.log(error);
-            
-        }
-    }
+    // Edit Financial Year
+    const handleEdit = (data) => {
+        setEditId(data.id);
+        setFromDate(data.financialyear_startdate);
+        setToDate(data.financialyear_enddate);
+        setShowForm(true);
+    };
+
+
+    useEffect(() => {
+        fetchData();
+    }, []);
+
 
     return (
         <div className="fyPage">
 
-            {/* Header Section with Add Button on Same Level */}
+            {/* Header Section */}
             <div className="fyHeader">
                 <div>
                     <h2>Financial Year</h2>
                     <p>Manage records and associated workflows.</p>
                 </div>
 
-                <button
-                    className="fyAddBtn"
-                    onClick={() => {
-                        setEditId(null);
-                        setFromDate('');
-                        setToDate('');
-                        setShowForm(true);
-                    }}
-                >
+                <button type="button" className="fyAddBtn" onClick={() => {setEditId(null);resetForm();setShowForm(true);}}>
                     + Add New
                 </button>
             </div>
+
 
             {/* Form Section */}
             {showForm && (
@@ -118,45 +109,31 @@ const FinancialYear = () => {
                     <div className="fyFormGrid">
                         <div className="fyFormGroup">
                             <label>From Date *</label>
-                            <input
-                                type="date"
-                                value={fromDate}
-                                onChange={(e) => setFromDate(e.target.value)}
-                            />
+                            <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)}/>
                         </div>
 
                         <div className="fyFormGroup">
                             <label>To Date *</label>
-                            <input
-                                type="date"
-                                value={toDate}
-                                onChange={(e) => setToDate(e.target.value)}
-                            />
+                            <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)}/>
                         </div>
                     </div>
 
                     <div className="fyFormActions">
-                        <button className="fyOutlineBtn">
+                        <button type="button" className="fyOutlineBtn" onClick={resetForm}>
                             Reset
                         </button>
 
-                        <button
-                            className="fyOutlineBtn"
-                            onClick={() => {
-                                setFromDate('');
-                                setToDate('');
-                                setShowForm(false);
-                            }}
-                        >
+                        <button type="button" className="fyOutlineBtn" onClick={() => {resetForm();setShowForm(false);}}>
                             Cancel
                         </button>
 
-                        <button className="fySaveBtn" onClick={handleSave}>
+                        <button type="button" className="fySaveBtn" onClick={handleSave}>
                             {editId ? 'Update' : 'Save'}
                         </button>
                     </div>
                 </div>
             )}
+
 
             {/* Listing Card Section */}
             <div className="fyListCard">
@@ -188,12 +165,20 @@ const FinancialYear = () => {
                                 <td>{data.financialyear_startdate}</td>
                                 <td>{data.financialyear_enddate}</td>
 
-                                <td colSpan={2}>
-                                    <button onClick={() => handleEdit(data)}>
+                                <td>
+                                    <button
+                                        type="button"
+                                        className="fyEditBtn"
+                                        onClick={() => handleEdit(data)}
+                                    >
                                         Edit
                                     </button>
 
-                                    <button style={{ marginLeft: '10px' }} onClick={()=>handleDelete(data.id)}>
+                                    <button
+                                        type="button"
+                                        className="fyDeleteBtn"
+                                        onClick={() => handleDelete(data.id)}
+                                    >
                                         Delete
                                     </button>
                                 </td>

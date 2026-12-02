@@ -276,6 +276,8 @@ def financial_year(request):
             .values('id', 'financialyear_name', 'financialyear_startdate', 'financialyear_enddate')
             .order_by('financialyear_startdate')
         )
+        for i in financial_year_data:
+            print(i)
         return JsonResponse({'financialyearData': financial_year_data})
 
     return JsonResponse({'error': 'Method not allowed'}, status=405)
