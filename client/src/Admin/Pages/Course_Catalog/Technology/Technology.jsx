@@ -7,6 +7,9 @@ const Technology = () => {
     const [technology, setTechnology] = useState('')
     const [technologyData, setTechnologyData] = useState([])
     const [editId, setEditId] = useState(null)
+    const [searchInput, setSearchInput] = useState('');
+
+    const searchedItems = technologyData.filter((data) => data.technology_name.toLowerCase().trim().startsWith(searchInput.toLowerCase().trim()));
 
     // Insert and Update Technology
 
@@ -97,7 +100,9 @@ const Technology = () => {
                     <input type="text" placeholder="Technology Name" value={technology} onChange={(e) => setTechnology(e.target.value)} />
 
                     <div className="techFormActions">
-                        <button className="techOutlineBtn">Reset</button>
+                        <button className="techOutlineBtn" onClick={() => { setTechnology('') }}>
+                            Reset
+                        </button>
                         <button className="techOutlineBtn" onClick={() => setShowForm(false)}>
                             Cancel
                         </button>
@@ -112,7 +117,7 @@ const Technology = () => {
             <div className="techListCard">
                 <div className="techListHeader">
                     <h3>Technology List</h3>
-                    <input type="text" className="techSearchInput" placeholder="Search technology..." />
+                    <input type="text" className="techSearchInput" placeholder="Search technology..." onChange={(e) => setSearchInput(e.target.value)} />
                 </div>
 
                 <table className="techTable">
@@ -125,7 +130,7 @@ const Technology = () => {
                     </thead>
 
                     <tbody>
-                        {technologyData.map((tech, index) => (
+                        {searchedItems.map((tech, index) => (
                             <tr key={index}>
                                 <td>{index + 1}</td>
                                 <td>{tech.technology_name}</td>

@@ -8,9 +8,13 @@ const Universities = () => {
     const [universityData, setUniversityData] = useState([])
     const [editId, setEditId] = useState(null)
 
+    const [searchInput, setSearchInput] = useState('');
+
+    const searchedItems = universityData.filter((data) => data.university_name.toLowerCase().trim().startsWith(searchInput.toLowerCase().trim()));
 
     const resetForm = () => {
         setUniversity('');
+        setEditId(null);
     };
 
 
@@ -110,11 +114,11 @@ const Universities = () => {
                         <button type="button" className="uniOutlineBtn" onClick={resetForm}>
                             Reset
                         </button>
-                        <button type="button" className="uniOutlineBtn" onClick={() => setShowForm(false)}>
+                        <button type="button" className="uniOutlineBtn" onClick={() => setShowForm(false)} >
                             Cancel
                         </button>
                         <button type="button" className="uniSaveBtn" onClick={handleSave}>
-                            Save
+                            {editId ? 'Update' : 'Save'}
                         </button>
                     </div>
                 </div>
@@ -124,7 +128,7 @@ const Universities = () => {
             <div className="uniListCard">
                 <div className="uniListHeader">
                     <h3>Universities List</h3>
-                    <input type="text" className="uniSearchInput" placeholder="Search universities..." />
+                    <input type="text" className="uniSearchInput" placeholder="Search universities..." onChange={(e) => setSearchInput(e.target.value)} />
                 </div>
 
                 <table className="uniTable">
@@ -137,7 +141,7 @@ const Universities = () => {
                     </thead>
 
                     <tbody>
-                        {universityData.map((data, index) => (
+                        {searchedItems.map((data, index) => (
                             <tr key={data.id}>
                                 <td>{index + 1}</td>
                                 <td>{data.university_name}</td>

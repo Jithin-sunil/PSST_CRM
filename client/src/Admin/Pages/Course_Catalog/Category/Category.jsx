@@ -7,6 +7,9 @@ const Category = () => {
     const [category, setCategory] = useState('');
     const [categoryData, setCategoryData] = useState([]);
     const [editId, setEditId] = useState(null);
+    const [searchInput, setSearchInput] = useState('');
+
+    const searchedItems = categoryData.filter((data) => data.category_name.toLowerCase().trim().startsWith(searchInput.toLowerCase().trim()));
 
 
     const handleSave = async () => {
@@ -96,10 +99,15 @@ const Category = () => {
                     <input type="text" placeholder="Category Name" value={category} onChange={(e) => setCategory(e.target.value)} />
 
                     <div className="categoryFormActions">
-                        <button className="categoryOutlineBtn" onClick={() => setCategory('')}>
+                        <button className="categoryOutlineBtn" onClick={() => {
+                            setCategory('');
+                        }}>
                             Reset
                         </button>
-                        <button className="categoryOutlineBtn" onClick={() => setShowForm(false)}>
+                        <button className="categoryOutlineBtn" onClick={() => {
+                            setShowForm(false);
+                            setEditId(null);
+                        }}>
                             Cancel
                         </button>
                         <button className="categorySaveBtn" onClick={handleSave}>
@@ -113,11 +121,7 @@ const Category = () => {
             <div className="categoryListCard">
                 <div className="categoryListHeader">
                     <h3>category List</h3>
-                    <input
-                        type="text"
-                        className="categorySearchInput"
-                        placeholder="Search category..."
-                    />
+                    <input type="text" className="categorySearchInput" placeholder="Search category..." onChange={(e) => setSearchInput(e.target.value)} />
                 </div>
 
                 <table className="categoryTable">
@@ -130,7 +134,7 @@ const Category = () => {
                     </thead>
 
                     <tbody>
-                        {categoryData.map((category, index) => (
+                        {searchedItems.map((category, index) => (
                             <tr key={index}>
                                 <td>{index + 1}</td>
                                 <td>{category.category_name}</td>

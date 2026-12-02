@@ -8,6 +8,9 @@ const AcademicYear = () => {
     const [toDate, setToDate] = useState('');
     const [academicYearData, setAcademicYearData] = useState([])
     const [editId, setEditId] = useState(null)
+    const [searchInput, setSearchInput] = useState('');
+
+    const searchedItems = academicYearData.filter((data) => data.academicyear_name.trim().startsWith(searchInput.trim()));
 
     const resetForm = () => {
         setFromDate('');
@@ -118,11 +121,11 @@ const AcademicYear = () => {
                     </div>
 
                     <div className="ayFormActions">
-                        <button className="ayOutlineBtn">Reset</button>
+                        <button className="ayOutlineBtn" onClick={resetForm}>Reset</button>
                         <button className="ayOutlineBtn" onClick={() => setShowForm(false)}>
                             Cancel
                         </button>
-                        <button className="aySaveBtn" onClick={handleSave}>Save</button>
+                        <button className="aySaveBtn" onClick={handleSave}>{editId ? 'Update' : 'Save'}</button>
                     </div>
                 </div>
             )}
@@ -131,7 +134,7 @@ const AcademicYear = () => {
             <div className="ayListCard">
                 <div className="ayListHeader">
                     <h3>Academic Year List</h3>
-                    <input type="text" className="aySearchInput" placeholder="Search academic year..." />
+                    <input type="text" className="aySearchInput" placeholder="Search academic year..." onChange={(e) => setSearchInput(e.target.value)} />
                 </div>
 
                 <table className="ayTable">
@@ -146,7 +149,7 @@ const AcademicYear = () => {
                     </thead>
 
                     <tbody>
-                        {academicYearData.map((data, index) => (
+                        {searchedItems.map((data, index) => (
                             <tr key={data.id}>
                                 <td>{index + 1}</td>
                                 <td>{data.academicyear_name}</td>
