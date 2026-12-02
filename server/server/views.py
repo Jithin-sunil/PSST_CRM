@@ -477,7 +477,7 @@ def fees(request):
     if request.method == 'GET':
         fees_data = list(
             tbl_fees.objects
-            .values('id', 'fee_amount','category_id', 'category__category_name', 'financial_year_id', 'financial_year__financial_year_name', 'technology_id', 'technology__technology_name', 'program_id', 'program__program_name')
+            .values('id', 'fee_amount','category_id', 'category__category_name', 'financial_year_id', 'financial_year__financiayear_name', 'technology_id', 'technology__technology_name', 'program_id', 'program__program_name')
             .order_by('id')
         )
         return JsonResponse({'feesData': fees_data})
