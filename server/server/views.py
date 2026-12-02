@@ -477,7 +477,7 @@ def fees(request):
     if request.method == 'GET':
         fees_data = list(
             tbl_fees.objects
-            .values('id', 'fee_amount', 'category__category_name', 'financial_year__financial_year_name', 'technology__technology_name', 'program__program_name')
+            .values('id', 'fee_amount','category_id', 'category__category_name', 'financial_year_id', 'financial_year__financial_year_name', 'technology_id', 'technology__technology_name', 'program_id', 'program__program_name')
             .order_by('id')
         )
         return JsonResponse({'feesData': fees_data})
@@ -546,7 +546,7 @@ def college(request):
     if request.method == 'GET':
         colleges_data = list(
             tbl_college.objects
-            .values('id', 'college_name', 'university__university_name', 'college_address', 'college_isautonomous')
+            .values('id', 'college_name','university_id','university__university_name', 'college_address', 'college_isautonomous')
             .order_by('college_name')
         )
         return JsonResponse({'collegesData': colleges_data})
