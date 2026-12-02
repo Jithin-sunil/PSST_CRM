@@ -70,10 +70,10 @@ const Fees = () => {
     try {
         const response = await axios.get('http://127.0.0.1:8000/fees/');
         console.log("Fees Response:", response.data);
-        setFeesData(response.data.feesData);
+        setFeesData(response.data.feesData || []);
     }
     catch (error) {
-        console.log( error);
+        console.log(error);
     }
     };
 
@@ -87,36 +87,37 @@ const Fees = () => {
 
 
     const handleSave = async () => {
-        // Implementation for saving fees data
-        if (!category || !programme || !technology || !financialYear || !fees) {
-            alert("Please fill all required fields");
-            return;
-        }
+    if (!category || !programme || !technology || !financialYear || !fees) {
+        alert("Please fill all required fields");
+        return;
+    }
 
-        const formData = new FormData();
-        formData.append('CategoryName', category);
-        formData.append('ProgrammeName', programme);
-        formData.append('TechnologyName', technology);
-        formData.append('FinancialYear', financialYear);
-        formData.append('feeAmount', fees);
+    const formData = new FormData();
+
+    formData.append('categoryId', category);
+    formData.append('programId', programme);
+    formData.append('technologyId', technology);
+    formData.append('financialYearId', financialYear);
+    formData.append('feeAmount', fees);
+
+    try {
+        let response;
 
         if (editId) {
-            try {
-                const response = await axios.post(`http://127.0.0.1:8000/fees/${editId}/`, formData);
-                alert(response.data.msg);
-            } catch (error) {
-                console.log(error);
-            }
+            response = await axios.post(`http://127.0.0.1:8000/fees/${editId}/`, formData);
         } else {
-            try {
-                const response = await axios.post('http://127.0.0.1:8000/fees/', formData);
-                alert(response.data.msg);
-            } catch (error) {
-                console.log(error);
-            }
+            response = await axios.post('http://127.0.0.1:8000/fees/', formData);
         }
+
+        alert(response.data.msg);
+        handleCancel();
         fetchFeesData();
-    };
+
+    } catch (error) {
+        console.log(error.response?.data || error);
+        alert("Error saving fees");
+    }
+};
 
 
     const handleReset = () => {
@@ -128,13 +129,13 @@ const Fees = () => {
     };
 
     const handleEdit = (fee) => {
-        setEditId(fee.id);
-        setCategory(fee.category);
-        setProgramme(fee.programme);
-        setTechnology(fee.technology);
-        setFinancialYear(fee.financialYear);
-        setFees(fee.fees);
-        setShowForm(true);
+    setEditId(fee.id);
+    setCategory(fee.category);
+    setProgramme(fee.programme);
+    setTechnology(fee.technology);
+    setFinancialYear(fee.financialYear);
+    setFees(fee.fees);
+    setShowForm(true);
     };
 
     const handleDelete = async (id) => {
@@ -251,13 +252,13 @@ const Fees = () => {
                 <table className="feesTable">
                     <thead>
                         <tr>
-                        <td>Sl No</td>
-                        <td>Type</td>
-                        <td>Programme / Course</td>
-                        <td>Technology</td>
-                        <td>Financial Year</td>
-                        <td>Fees</td>
-                        <td>Actions</td>
+                        <th>Sl No</th>
+                        <th>Type</th>
+                        <th>Programme / Course</th>
+                        <th>Technology</th>
+                        <th>Financial Year</th>
+                        <th>Fees</th>
+                        <th>Actions</th>
                         </tr>
                     </thead>
 
@@ -265,11 +266,11 @@ const Fees = () => {
                     {feesData.map((fee, index) => (
                         <tr key={fee.id}>
                             <td>{index + 1}</td>
-                            <td>{fee.type}</td>
+                            <td>{fee.category_id}</td>
                             <td>{fee.programme}</td>
                             <td>{fee.technology}</td>
                             <td>{fee.financialYear}</td>
-                            <td>{fee.fees}</td>
+                            <td>{fee.fee_amount}</td>
                             <td>
                             <button className="feesEditBtn" onClick={() => handleEdit(fee)}>
                                 Edit

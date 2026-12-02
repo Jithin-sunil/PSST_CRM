@@ -5,12 +5,14 @@ import axios from 'axios';
 
 const Specializations = () => {
     const [showForm, setShowForm] = useState(false);
-
     const [specialization, setSpecialization] = useState('');
     const [programme, setProgramme] = useState('');
     const [editID, setEditID] = useState('')
     const [programmeDataList, setProgrammeDataList] = useState([]);
     const [specializationList, setSpecializationList] = useState([])
+    const [searchInput, setSearchInput] = useState('');
+
+    const searchedItems = specializationList.filter((data) => data.specialization_name.toLowerCase().trim().startsWith(searchInput.toLowerCase().trim()));
 
     const fetchProgrammeData = async () => {
         try {
@@ -177,7 +179,7 @@ const Specializations = () => {
                 <div className="specListHeader">
                     <h3>Specializations List</h3>
 
-                    <input type="text" className="specSearchInput" placeholder="Search specializations..." />
+                    <input type="text" className="specSearchInput" placeholder="Search specializations..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)}/>
 
                     <select className="specFilterSelect" defaultValue="">
                         <option value="">All Programme</option>
@@ -201,7 +203,7 @@ const Specializations = () => {
                     </thead>
 
                     <tbody>
-                        {specializationList.map((data, index) => (
+                        {searchedItems.map((data, index) => (
                             
                             <tr key={data.id}>
                                 <td>{index + 1}</td>
