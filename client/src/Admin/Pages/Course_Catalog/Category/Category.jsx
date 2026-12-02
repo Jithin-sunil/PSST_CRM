@@ -103,7 +103,7 @@ const Category = () => {
                             Cancel
                         </button>
                         <button className="categorySaveBtn" onClick={handleSave}>
-                            Save
+                            {editId ? 'Update' : 'Save'}
                         </button>
                     </div>
                 </div>

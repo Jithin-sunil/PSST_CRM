@@ -55,15 +55,11 @@ const Specializations = () => {
         formData.append('SelectProgram', programme);
         formData.append('SpecializationName', specialization);
 
-        console.log("Selected Programme ID:", programme);
-
         try {
 
             if (editID) {
-
                 // Update specialization
                 const response = await axios.post(`http://127.0.0.1:8000/specializationupdate/${editID}/`, formData);
-
                 alert(response.data.msg);
                 fetchSpecializationData()
 
@@ -79,8 +75,7 @@ const Specializations = () => {
             setProgramme('');
             setSpecialization('');
             setEditID(null);
-            setShowForm(false);
-
+        
             // Refresh listing
             fetchProgrammeData();
 
@@ -90,6 +85,23 @@ const Specializations = () => {
             console.log(error.response?.data);
         }
     }
+
+    const handleEdit = (data) => {
+        setProgramme(data.program_id);
+        setSpecialization(data.specialization_name);
+        setEditID(data.id);
+        setShowForm(true);
+    }
+
+    const handleDelete = async (id) => {
+        try {
+            const response = await axios.delete(`http://127.0.0.1:8000/specializationdelete/${id}/`);
+            alert(response.data.msg);
+            fetchSpecializationData();
+        } catch (error) {
+            console.log(error);
+        }
+    };
 
     useEffect(() => {
         fetchProgrammeData();
@@ -153,7 +165,7 @@ const Specializations = () => {
                         </button>
 
                         <button type="button" className="specSaveBtn" onClick={handleSave} >
-                            Save
+                            {editID ? 'Update' : 'Save'}
                         </button>
 
                     </div>

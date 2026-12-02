@@ -101,7 +101,9 @@ const Technology = () => {
                         <button className="techOutlineBtn" onClick={() => setShowForm(false)}>
                             Cancel
                         </button>
-                        <button className="techSaveBtn" onClick={handleSave}>Save</button>
+                        <button className="techSaveBtn" onClick={handleSave}>
+                            {editId ? 'Update' : 'Save'}
+                        </button>
                     </div>
                 </div>
             )}

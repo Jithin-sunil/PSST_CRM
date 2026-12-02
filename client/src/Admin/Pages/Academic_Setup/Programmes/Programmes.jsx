@@ -128,7 +128,7 @@ const Programmes = () => {
                             Cancel
                         </button>
                         <button type="button" className="progSaveBtn" onClick={handleSave}>
-                            Save
+                            {editID ? 'Update' : 'Save'}
                         </button>
                     </div>
                 </div>
@@ -155,7 +155,8 @@ const Programmes = () => {
                         <tr key={data.id}>
                             <td>{index+1}</td>
                             <td>{data.program_name}</td>
-                            <td colSpan={2} className='progEditBtn'><button onClick={()=>handleEdit(data)}>Edit</button>
+                            <td colSpan={2}>
+                            <button className='progEditBtn' onClick={()=>handleEdit(data)}>Edit</button>
                             <button style={{marginLeft:'10px' }}className='progDeleteBtn' onClick={()=>handleDelete(data.id)}>Delete</button></td>
                         </tr>
                         )}     

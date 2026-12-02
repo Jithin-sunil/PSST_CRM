@@ -457,7 +457,6 @@ def update_user(request, user_id):
     return JsonResponse({'error': 'Method not allowed'}, status=405)
 
 @csrf_exempt
-
 def fees(request):
     if request.method == 'POST':
         fee_amount = request.POST.get('feeAmount')
