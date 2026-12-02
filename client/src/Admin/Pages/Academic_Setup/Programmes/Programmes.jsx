@@ -7,6 +7,9 @@ const Programmes = () => {
     const[programme,setProgramme] = useState('')
     const[programmeDataList,setProgrammeDataList]=useState([])
     const [editID,setEditID]=useState('')
+    const [searchInput, setSearchInput] = useState('');
+
+    const searchedItems = programmeDataList.filter((data) => data.program_name.toLowerCase().trim().startsWith(searchInput.toLowerCase().trim()));
 
 
     const handleSave = async()=>{
@@ -138,7 +141,7 @@ const Programmes = () => {
             <div className="progListCard">
                 <div className="progListHeader">
                     <h3>Programmes List</h3>
-                    <input type="text" className="progSearchInput" placeholder="Search programmes..."/>
+                    <input type="text" className="progSearchInput" placeholder="Search programmes..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)}/>
                 </div>
 
                 <table className="progTable">
@@ -151,7 +154,7 @@ const Programmes = () => {
                     </thead>
 
                     <tbody>
-                        {programmeDataList.map((data,index)=>
+                        {searchedItems.map((data,index)=>
                         <tr key={data.id}>
                             <td>{index+1}</td>
                             <td>{data.program_name}</td>

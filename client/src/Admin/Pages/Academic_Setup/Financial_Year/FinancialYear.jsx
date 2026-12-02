@@ -9,10 +9,9 @@ const FinancialYear = () => {
     const [toDate, setToDate] = useState('');
     const [financialyearData, setFinancialyearData] = useState([]);
     const [editId, setEditId] = useState(null);
-    console.log(financialyearData);
-    
+    const [searchInput, setSearchInput] = useState('');
 
-    
+    const searchedItems = financialyearData.filter((data) => data.financialyear_name.trim().startsWith(searchInput.trim()));
 
     const resetForm = () => {
         setFromDate('');
@@ -139,11 +138,7 @@ const FinancialYear = () => {
             <div className="fyListCard">
                 <div className="fyListHeader">
                     <h3>Financial Year List</h3>
-                    <input
-                        type="text"
-                        className="fySearchInput"
-                        placeholder="Search financial year..."
-                    />
+                    <input type="text" className="fySearchInput" placeholder="Search financial year..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)}/>
                 </div>
 
                 <table className="fyTable">
@@ -158,7 +153,7 @@ const FinancialYear = () => {
                     </thead>
 
                     <tbody>
-                        {financialyearData.map((data, index) => (
+                        {searchedItems.map((data, index) => (
                             <tr key={data.id}>
                                 <td>{index + 1}</td>
                                 <td>{data.financialyear_name}</td>
