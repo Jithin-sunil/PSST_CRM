@@ -29,10 +29,10 @@ const FinancialYear = () => {
             let response;
 
             if (editId) {
-                response = await axios.post(`http://127.0.0.1:8000/financial-yearupdate/${editId}/`,formData);
+                response = await axios.post(`http://127.0.0.1:8000/financial-yearupdate/${editId}/`, formData);
                 setEditId(null);
             } else {
-                response = await axios.post('http://127.0.0.1:8000/financial-year/',formData);
+                response = await axios.post('http://127.0.0.1:8000/financial-year/', formData);
             }
 
             alert(response.data.msg);
@@ -94,7 +94,7 @@ const FinancialYear = () => {
                     <p>Manage records and associated workflows.</p>
                 </div>
 
-                <button type="button" className="fyAddBtn" onClick={() => {setEditId(null);resetForm();setShowForm(true);}}>
+                <button type="button" className="fyAddBtn" onClick={() => { setEditId(null); resetForm(); setShowForm(true); }}>
                     + Add New
                 </button>
             </div>
@@ -108,12 +108,12 @@ const FinancialYear = () => {
                     <div className="fyFormGrid">
                         <div className="fyFormGroup">
                             <label>From Date *</label>
-                            <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)}/>
+                            <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
                         </div>
 
                         <div className="fyFormGroup">
                             <label>To Date *</label>
-                            <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)}/>
+                            <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
                         </div>
                     </div>
 
@@ -122,7 +122,7 @@ const FinancialYear = () => {
                             Reset
                         </button>
 
-                        <button type="button" className="fyOutlineBtn" onClick={() => {resetForm();setShowForm(false);setEditId(null);}}>
+                        <button type="button" className="fyOutlineBtn" onClick={() => { resetForm(); setShowForm(false); setEditId(null); }}>
                             Cancel
                         </button>
 
@@ -138,49 +138,51 @@ const FinancialYear = () => {
             <div className="fyListCard">
                 <div className="fyListHeader">
                     <h3>Financial Year List</h3>
-                    <input type="text" className="fySearchInput" placeholder="Search financial year..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)}/>
+                    <input type="text" className="fySearchInput" placeholder="Search financial year..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)} />
                 </div>
 
-                <table className="fyTable">
-                    <thead>
-                        <tr>
-                            <th>Sl No</th>
-                            <th>Financial Year</th>
-                            <th>From Date</th>
-                            <th>To Date</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {searchedItems.map((data, index) => (
-                            <tr key={data.id}>
-                                <td>{index + 1}</td>
-                                <td>{data.financialyear_name}</td>
-                                <td>{data.financialyear_startdate}</td>
-                                <td>{data.financialyear_enddate}</td>
-
-                                <td>
-                                    <button
-                                        type="button"
-                                        className="fyEditBtn"
-                                        onClick={() => handleEdit(data)}
-                                    >
-                                        Edit
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        className="fyDeleteBtn"
-                                        onClick={() => handleDelete(data.id)}
-                                    >
-                                        Delete
-                                    </button>
-                                </td>
+                <div className="fyTableWrapper">
+                    <table className="fyTable">
+                        <thead>
+                            <tr>
+                                <th>Sl No</th>
+                                <th>Financial Year</th>
+                                <th>From Date</th>
+                                <th>To Date</th>
+                                <th>Actions</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+
+                        <tbody>
+                            {searchedItems.map((data, index) => (
+                                <tr key={data.id}>
+                                    <td>{index + 1}</td>
+                                    <td>{data.financialyear_name}</td>
+                                    <td>{data.financialyear_startdate}</td>
+                                    <td>{data.financialyear_enddate}</td>
+
+                                    <td>
+                                        <button
+                                            type="button"
+                                            className="fyEditBtn"
+                                            onClick={() => handleEdit(data)}
+                                        >
+                                            Edit
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            className="fyDeleteBtn"
+                                            onClick={() => handleDelete(data.id)}
+                                        >
+                                            Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
         </div>

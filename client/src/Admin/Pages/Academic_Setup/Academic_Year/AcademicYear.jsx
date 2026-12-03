@@ -137,32 +137,34 @@ const AcademicYear = () => {
                     <input type="text" className="aySearchInput" placeholder="Search academic year..." onChange={(e) => setSearchInput(e.target.value)} />
                 </div>
 
-                <table className="ayTable">
-                    <thead>
-                        <tr>
-                            <th>Sl No</th>
-                            <th>Academic Year</th>
-                            <th>From Date</th>
-                            <th>To Date</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {searchedItems.map((data, index) => (
-                            <tr key={data.id}>
-                                <td>{index + 1}</td>
-                                <td>{data.academicyear_name}</td>
-                                <td>{data.academicyear_startdate}</td>
-                                <td>{data.academicyear_enddate}</td>
-                                <td>
-                                    <button className="ayEditBtn" onClick={() => handleEdit(data)}>Edit</button>
-                                    <button className="ayDeleteBtn" onClick={() => handleDelete(data.id)}>Delete</button>
-                                </td>
+                <div className="ayTableWrapper">
+                    <table className="ayTable">
+                        <thead>
+                            <tr>
+                                <th>Sl No</th>
+                                <th>Academic Year</th>
+                                <th>From Date</th>
+                                <th>To Date</th>
+                                <th>Actions</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+
+                        <tbody>
+                            {searchedItems.map((data, index) => (
+                                <tr key={data.id}>
+                                    <td>{index + 1}</td>
+                                    <td>{data.academicyear_name}</td>
+                                    <td>{data.academicyear_startdate}</td>
+                                    <td>{data.academicyear_enddate}</td>
+                                    <td>
+                                        <button className="ayEditBtn" onClick={() => handleEdit(data)}>Edit</button>
+                                        <button className="ayDeleteBtn" onClick={() => handleDelete(data.id)}>Delete</button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     );

@@ -1,12 +1,14 @@
 
-import React from 'react'
+import React, { useState } from 'react'
 import './Sidebar.css'
 import image from '../../../assets/psst_logo.png'
 import { Link, useLocation } from 'react-router-dom'
+import { LogOut } from 'lucide-react'
 
 const Sidebar = () => {
 
     const location = useLocation()
+    const [isOpen, setIsOpen] = useState(false)
 
     const menuSections = [
         {
@@ -54,39 +56,92 @@ const Sidebar = () => {
     ]
 
     return (
-        <aside className="sidebar">
+        <>
+            {/* Mobile Menu Button - Only when sidebar is closed */}
+            {!isOpen && (
+                <button
+                    type="button"
+                    className="mobile-menu-btn"
+                    onClick={() => setIsOpen(true)}
+                    aria-label="Open menu"
+                    aria-expanded={isOpen}
+                >
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            )}
 
-            {/* Logo */}
-            <div className="sidebar-logo">
-                <img src={image} alt="" width={220} height={80} />
-            </div>
+            {/* Mobile Overlay */}
+            {isOpen && (
+                <div
+                    className="sidebar-overlay"
+                    onClick={() => setIsOpen(false)}
+                />
+            )}
 
-            {/* Sidebar Menu */}
-            <div className="sidebar-menu">
+            <aside className={`sidebar ${isOpen ? 'sidebar-open' : ''}`}>
 
-                {menuSections.map((section, index) => (
-                    <div className="menu-section" key={index}>
+                {/* Logo */}
+                <div className="sidebar-logo">
 
-                        <div className="section-title">
-                            <span>{section.title}</span>
+                    <img src={image} alt="Logo" width={220} height={80} />
+
+                    {/* Close Button */}
+                    <button
+                        className="sidebar-close-btn"
+                        onClick={() => setIsOpen(false)}
+                        aria-label="Close menu"
+                    >
+                        &times;
+                    </button>
+
+                </div>
+
+                {/* Sidebar Menu */}
+                <div className="sidebar-menu">
+
+                    {menuSections.map((section, index) => (
+                        <div className="menu-section" key={index}>
+
+                            <div className="section-title">
+                                <span>{section.title}</span>
+                            </div>
+
+                            {section.items.map((item) => (
+                                <Link
+                                    to={item.path}
+                                    key={item.path}
+                                    className={`menu-item ${location.pathname === item.path ? 'active' : ''
+                                        }`}
+                                    onClick={() => setIsOpen(false)}
+                                >
+                                    <span className="menu-icon"></span>
+                                    <span>{item.name}</span>
+                                </Link>
+                            ))}
+
                         </div>
+                    ))}
 
-                        {section.items.map((item) => (
-                            <Link to={item.path} key={item.path} className={`menu-item ${location.pathname === item.path ? 'active' : ''}`}>
-                                <span className="menu-icon"></span>
-                                <span>{item.name}</span>
-                            </Link>
-                        ))}
+                </div>
 
-                    </div>
-                ))}
+                {/* Logout Section */}
+                <div className="sidebar-logout">
+                    <button
+                        type="button"
+                        className="logout-btn"
+                        onClick={() => {
+                            // Add your logout functionality here
+                        }}
+                    >
+                        <LogOut size={18} />
+                        <span>Logout</span>
+                    </button>
+                </div>
 
-            </div>
-
-
-
-
-        </aside>
+            </aside>
+        </>
     )
 }
 

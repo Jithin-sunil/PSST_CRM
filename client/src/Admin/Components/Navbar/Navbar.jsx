@@ -1,26 +1,24 @@
 
 import React from 'react'
 import './Navbar.css'
+import { Bell, UserRound } from 'lucide-react'
 
 const Navbar = () => {
     return (
         <nav className="navbar">
 
-            {/* Breadcrumb */}
-            <div className="breadcrumb">
-                <span>Workspace</span>
-                <span>/</span>
-                <span>Overview</span>
-                <span>/</span>
-                <strong>Dashboard</strong>
-            </div>
-
             {/* Right Section */}
             <div className="navbar-right">
 
+                {/* Notification */}
+                <div className="navbar-notification">
+                    <Bell size={21} strokeWidth={1.8} />
+                    <span className="notification-dot"></span>
+                </div>
+
                 {/* Profile */}
                 <div className="navbar-profile">
-                    AM
+                    <UserRound size={21} strokeWidth={1.8} />
                 </div>
 
             </div>

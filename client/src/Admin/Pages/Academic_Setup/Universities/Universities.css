@@ -178,3 +178,136 @@
     border-radius: 6px;
     cursor: pointer;
 }
+
+
+
+
+/* Tablet */
+@media (max-width: 768px) {
+    .uniPage {
+        padding: 22px 18px;
+    }
+
+    .uniHeader h2 {
+        font-size: 23px;
+    }
+
+    .uniFormCard,
+    .uniListCard {
+        padding: 20px;
+    }
+
+    .uniFormCard input {
+        width: 70%;
+    }
+
+    .uniTable th,
+    .uniTable td {
+        padding: 13px 14px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .uniPage {
+        padding: 16px 12px;
+    }
+
+    .uniHeader {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+
+    .uniHeader h2 {
+        font-size: 21px;
+    }
+
+    .uniHeader p {
+        font-size: 13px;
+    }
+
+    .uniAddBtn {
+        width: 100%;
+        padding: 11px;
+    }
+
+    .uniFormCard {
+        padding: 16px;
+    }
+
+    .uniFormCard input {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .uniFormActions {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .uniOutlineBtn,
+    .uniSaveBtn {
+        width: 100%;
+    }
+
+    .uniListCard {
+        padding: 15px;
+    }
+
+    .uniListHeader {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .uniListHeader h3 {
+        font-size: 17px;
+    }
+
+    .uniSearchInput {
+        width: 100%;
+    }
+
+    .uniTableWrapper {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .uniTable {
+        min-width: 650px;
+    }
+
+    .uniTable th,
+    .uniTable td {
+        padding: 12px 10px;
+        white-space: nowrap;
+    }
+
+    .uniEditBtn,
+    .uniDeleteBtn {
+        padding: 6px 10px;
+        margin-right: 4px;
+    }
+}
+
+/* Small mobile */
+@media (max-width: 350px) {
+    .uniPage {
+        padding: 12px 8px;
+    }
+
+    .uniFormCard,
+    .uniListCard {
+        padding: 12px;
+    }
+
+    .uniHeader h2 {
+        font-size: 19px;
+    }
+
+    .uniTable {
+        min-width: 600px;
+    }
+}

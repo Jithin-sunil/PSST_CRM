@@ -144,27 +144,29 @@ const Programmes = () => {
                     <input type="text" className="progSearchInput" placeholder="Search programmes..." value={searchInput} onChange={(e) => setSearchInput(e.target.value)}/>
                 </div>
 
-                <table className="progTable">
-                    <thead>
-                        <tr>
-                            <th>Sl No</th>
-                            <th>Programme Name</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {searchedItems.map((data,index)=>
-                        <tr key={data.id}>
-                            <td>{index+1}</td>
-                            <td>{data.program_name}</td>
-                            <td colSpan={2}>
-                            <button className='progEditBtn' onClick={()=>handleEdit(data)}>Edit</button>
-                            <button style={{marginLeft:'10px' }}className='progDeleteBtn' onClick={()=>handleDelete(data.id)}>Delete</button></td>
-                        </tr>
-                        )}     
-                    </tbody>
-                </table>
+               <div className="progTableWrapper">
+                    <table className="progTable">
+                        <thead>
+                            <tr>
+                                <th>Sl No</th>
+                                <th>Programme Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+    
+                        <tbody>
+                            {searchedItems.map((data,index)=>
+                            <tr key={data.id}>
+                                <td>{index+1}</td>
+                                <td>{data.program_name}</td>
+                                <td colSpan={2}>
+                                <button className='progEditBtn' onClick={()=>handleEdit(data)}>Edit</button>
+                                <button style={{marginLeft:'10px' }}className='progDeleteBtn' onClick={()=>handleDelete(data.id)}>Delete</button></td>
+                            </tr>
+                            )}     
+                        </tbody>
+                    </table>
+               </div>
             </div>
         </div>
     );

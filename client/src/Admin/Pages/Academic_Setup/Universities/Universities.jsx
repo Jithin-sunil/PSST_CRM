@@ -131,32 +131,34 @@ const Universities = () => {
                     <input type="text" className="uniSearchInput" placeholder="Search universities..." onChange={(e) => setSearchInput(e.target.value)} />
                 </div>
 
-                <table className="uniTable">
-                    <thead>
-                        <tr>
-                            <th>Sl No</th>
-                            <th>University Name</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {searchedItems.map((data, index) => (
-                            <tr key={data.id}>
-                                <td>{index + 1}</td>
-                                <td>{data.university_name}</td>
-                                <td>
-                                    <button type="button" className="uniEditBtn" onClick={() => handleEdit(data)}>
-                                        Edit
-                                    </button>
-                                    <button type="button" className="uniDeleteBtn" onClick={() => handleDelete(data.id)}>
-                                        Delete
-                                    </button>
-                                </td>
+               <div  className="uniTableWrapper">
+                    <table className="uniTable">
+                        <thead>
+                            <tr>
+                                <th>Sl No</th>
+                                <th>University Name</th>
+                                <th>Actions</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+    
+                        <tbody>
+                            {searchedItems.map((data, index) => (
+                                <tr key={data.id}>
+                                    <td>{index + 1}</td>
+                                    <td>{data.university_name}</td>
+                                    <td>
+                                        <button type="button" className="uniEditBtn" onClick={() => handleEdit(data)}>
+                                            Edit
+                                        </button>
+                                        <button type="button" className="uniDeleteBtn" onClick={() => handleDelete(data.id)}>
+                                            Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+               </div>
             </div>
         </div>
     );

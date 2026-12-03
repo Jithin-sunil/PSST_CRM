@@ -97,32 +97,34 @@ const AssignFaculty = ({ batch }) => {
                     </select>
                 </div>
 
-                <table className="asfTable">
-                    <thead>
-                        <tr>
-                            <th>Batch ID</th>
-                            <th>Batch Type</th>
-                            <th>Faculty</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
+                <div className="asfTableWrapper">
+                    <table className="asfTable">
+                        <thead>
+                            <tr>
+                                <th>Batch ID</th>
+                                <th>Batch Type</th>
+                                <th>Faculty</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
 
-                    <tbody>
-                        <tr>
-                            <td>{batch?.batchId || 'BAT-2026-0001'}</td>
-                            <td>{batch?.batchType || 'Individual'}</td>
-                            <td>Priya Nair</td>
-                            <td className="asfActionCell">
-                                <button type="button" className="asfOutlineBtn">
-                                    Edit
-                                </button>
-                                <button type="button" className="asfDeleteBtn">
-                                    Delete
-                                </button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                        <tbody>
+                            <tr>
+                                <td>{batch?.batchId || 'BAT-2026-0001'}</td>
+                                <td>{batch?.batchType || 'Individual'}</td>
+                                <td>Priya Nair</td>
+                                <td className="asfActionCell">
+                                    <button type="button" className="asfOutlineBtn">
+                                        Edit
+                                    </button>
+                                    <button type="button" className="asfDeleteBtn">
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     );

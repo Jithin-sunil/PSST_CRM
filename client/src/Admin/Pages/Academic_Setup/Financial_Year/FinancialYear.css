@@ -184,3 +184,212 @@
     border-radius: 6px;
     cursor: pointer;
 }
+
+
+/* ==============================
+   TABLET RESPONSIVE
+============================== */
+
+@media (max-width: 768px) {
+
+    .fyPage {
+        padding: 22px 18px;
+    }
+
+    .fyHeader {
+        gap: 15px;
+        align-items: center;
+    }
+
+    .fyHeader h2 {
+        font-size: 23px;
+    }
+
+    .fyFormCard,
+    .fyListCard {
+        padding: 20px;
+    }
+
+    .fyFormGrid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .fyListHeader {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .fySearchInput {
+        max-width: 100%;
+    }
+
+    .fyTable th,
+    .fyTable td {
+        padding: 13px 14px;
+    }
+
+}
+
+/* ==============================
+   MOBILE RESPONSIVE
+============================== */
+
+@media (max-width: 480px) {
+
+    /* Main Page */
+
+    .fyPage {
+        padding: 16px 12px;
+        min-height: 100%;
+    }
+
+    /* Header */
+
+    .fyHeader {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .fyHeader h2 {
+        font-size: 21px;
+    }
+
+    .fyHeader p {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .fyAddBtn {
+        width: 100%;
+        padding: 11px;
+    }
+
+    /* Form Card */
+
+    .fyFormCard {
+        padding: 16px;
+        margin-bottom: 18px;
+    }
+
+    .fyRequiredNote {
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+
+    /* Form Grid */
+
+    .fyFormGrid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .fyFormGroup {
+        min-width: 0;
+    }
+
+    .fyFormGroup label {
+        font-size: 13px;
+    }
+
+    .fyFormGroup input {
+        width: 100%;
+        padding: 11px 12px;
+        font-size: 14px;
+    }
+
+    /* Form Buttons */
+
+    .fyFormActions {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .fyOutlineBtn,
+    .fySaveBtn {
+        width: 100%;
+        padding: 11px;
+    }
+
+    /* List Card */
+
+    .fyListCard {
+        padding: 15px;
+    }
+
+    .fyListHeader {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .fyListHeader h3 {
+        font-size: 17px;
+    }
+
+    .fySearchInput {
+        width: 100%;
+        max-width: 100%;
+        height: 40px;
+        box-sizing: border-box;
+    }
+
+    /* Table */
+
+    .fyTableWrapper {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .fyTable {
+        min-width: 650px;
+        width: 100%;
+        font-size: 13px;
+    }
+
+    .fyTable th,
+    .fyTable td {
+        padding: 12px 13px;
+        white-space: nowrap;
+    }
+
+    /* Action Buttons */
+
+    .fyEditBtn,
+    .fyDeleteBtn {
+        padding: 7px 11px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+}
+
+/* ==============================
+   SMALL MOBILE
+============================== */
+
+@media (max-width: 350px) {
+
+    .fyPage {
+        padding: 12px 8px;
+    }
+
+    .fyHeader h2 {
+        font-size: 19px;
+    }
+
+    .fyFormCard,
+    .fyListCard {
+        padding: 12px;
+    }
+
+    .fyListHeader h3 {
+        font-size: 16px;
+    }
+
+}

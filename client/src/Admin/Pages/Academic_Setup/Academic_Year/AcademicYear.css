@@ -184,3 +184,204 @@
     border-radius: 6px;
     cursor: pointer;
 }
+
+
+
+
+/* ==============================
+   TABLET RESPONSIVE
+============================== */
+
+@media (max-width: 768px) {
+
+    .ayPage {
+        padding: 22px 18px;
+    }
+
+    .ayHeader {
+        gap: 15px;
+        align-items: center;
+    }
+
+    .ayHeader h2 {
+        font-size: 23px;
+    }
+
+    .ayFormCard,
+    .ayListCard {
+        padding: 20px;
+    }
+
+    .ayFormGrid {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .ayListHeader {
+        flex-wrap: wrap;
+    }
+
+    .aySearchInput {
+        width: 220px;
+        max-width: 100%;
+    }
+
+    .ayTable th,
+    .ayTable td {
+        padding: 13px 14px;
+    }
+
+}
+
+/* ==============================
+   MOBILE RESPONSIVE
+============================== */
+
+@media (max-width: 480px) {
+
+    .ayPage {
+        padding: 16px 12px;
+        min-height: 100%;
+    }
+
+    /* Header */
+
+    .ayHeader {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .ayHeader h2 {
+        font-size: 21px;
+    }
+
+    .ayHeader p {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .ayAddBtn {
+        width: 100%;
+        padding: 11px;
+    }
+
+    /* Form Card */
+
+    .ayFormCard {
+        padding: 16px;
+        margin-bottom: 18px;
+    }
+
+    .ayRequiredNote {
+        font-size: 12px;
+    }
+
+    /* Form Grid */
+
+    .ayFormGrid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .ayFormGroup label {
+        font-size: 13px;
+    }
+
+    .ayFormGroup input {
+        width: 100%;
+        padding: 11px 12px;
+        font-size: 14px;
+    }
+
+    /* Form Buttons */
+
+    .ayFormActions {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .ayOutlineBtn,
+    .aySaveBtn {
+        width: 100%;
+        padding: 11px;
+    }
+
+    /* List Card */
+
+    .ayListCard {
+        padding: 15px;
+    }
+
+    .ayListHeader {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .ayListHeader h3 {
+        font-size: 17px;
+    }
+
+    .aySearchInput {
+        width: 100%;
+        max-width: 100%;
+        height: 40px;
+    }
+
+    /* Table */
+
+    .ayTableWrapper {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .ayTable {
+        min-width: 650px;
+        font-size: 13px;
+    }
+
+    .ayTable th,
+    .ayTable td {
+        padding: 12px 13px;
+        white-space: nowrap;
+    }
+
+    /* Action Buttons */
+
+    .ayEditBtn,
+    .ayDeleteBtn {
+        padding: 7px 11px;
+        font-size: 12px;
+    }
+
+}
+
+/* ==============================
+   SMALL MOBILE
+============================== */
+
+@media (max-width: 350px) {
+
+    .ayPage {
+        padding: 12px 8px;
+    }
+
+    .ayHeader h2 {
+        font-size: 19px;
+    }
+
+    .ayFormCard,
+    .ayListCard {
+        padding: 12px;
+    }
+
+    .ayListHeader h3 {
+        font-size: 16px;
+    }
+
+}

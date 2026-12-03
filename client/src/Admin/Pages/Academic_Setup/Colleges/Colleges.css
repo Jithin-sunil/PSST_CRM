@@ -197,3 +197,206 @@
     border-radius: 6px;
     cursor: pointer;
 }
+
+
+
+/* ==============================
+   TABLET RESPONSIVE
+============================== */
+
+@media (max-width: 768px) {
+
+    .colPage {
+        padding: 22px 18px;
+    }
+
+    .colHeader {
+        gap: 15px;
+        align-items: center;
+    }
+
+    .colHeader h2 {
+        font-size: 23px;
+    }
+
+    .colFormCard,
+    .colListCard {
+        padding: 20px;
+    }
+
+    .colFormGrid {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .colListHeader {
+        flex-wrap: wrap;
+    }
+
+    .colSearchInput {
+        width: 220px;
+        max-width: 100%;
+    }
+
+    .colFilterSelect {
+        max-width: 100%;
+    }
+
+    .colTable th,
+    .colTable td {
+        padding: 13px 14px;
+    }
+}
+
+/* ==============================
+   MOBILE RESPONSIVE
+============================== */
+
+@media (max-width: 480px) {
+
+    .colPage {
+        padding: 16px 12px;
+        min-height: 100%;
+    }
+
+    /* Header */
+
+    .colHeader {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .colHeader h2 {
+        font-size: 21px;
+    }
+
+    .colHeader p {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .colAddBtn {
+        width: 100%;
+        padding: 11px;
+    }
+
+    /* Form Card */
+
+    .colFormCard {
+        padding: 16px;
+        margin-bottom: 18px;
+    }
+
+    .colRequiredNote {
+        font-size: 12px;
+    }
+
+    /* Form Grid */
+
+    .colFormGrid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .colFormGroup label {
+        font-size: 13px;
+    }
+
+    .colFormGroup input,
+    .colFormGroup select {
+        width: 100%;
+        padding: 11px 12px;
+        font-size: 14px;
+    }
+
+    /* Form Buttons */
+
+    .colFormActions {
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .colOutlineBtn,
+    .colSaveBtn {
+        width: 100%;
+        padding: 11px;
+    }
+
+    /* List Card */
+
+    .colListCard {
+        padding: 15px;
+    }
+
+    .colListHeader {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .colListHeader h3 {
+        font-size: 17px;
+    }
+
+    .colSearchInput,
+    .colFilterSelect {
+        width: 100%;
+        max-width: 100%;
+        height: 40px;
+    }
+
+    /* Table */
+
+    .colTableWrapper {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .colTable {
+        min-width: 650px;
+        font-size: 13px;
+    }
+
+    .colTable th,
+    .colTable td {
+        padding: 12px 13px;
+        white-space: nowrap;
+    }
+
+    /* Action Buttons */
+
+    .colEditBtn,
+    .colDeleteBtn {
+        padding: 7px 11px;
+        font-size: 12px;
+    }
+}
+
+/* ==============================
+   SMALL MOBILE
+============================== */
+
+@media (max-width: 350px) {
+
+    .colPage {
+        padding: 12px 8px;
+    }
+
+    .colHeader h2 {
+        font-size: 19px;
+    }
+
+    .colFormCard,
+    .colListCard {
+        padding: 12px;
+    }
+
+    .colListHeader h3 {
+        font-size: 16px;
+    }
+}
